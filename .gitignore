@@ -1,0 +1,17 @@
+# Dependencies
+node_modules/
+
+# Compilation outputs
+dist/
+out/
+
+# Packaged distributions
+release/
+
+# Operating system files
+.DS_Store
+Thumbs.db
+
+# Logs & temp stores
+*.log
+luna_storage.json
