@@ -11,7 +11,7 @@ import {
   Sliders,
   Bell
 } from 'lucide-react';
-import { loadDatabase, getDb, subscribe, updateSettings, wipeAllData, logActivity } from './utils/db';
+import { loadDatabase, getDb, subscribe, updateSettings, wipeAllData, logActivity, completeOnboarding } from './utils/db';
 import Onboarding from './components/Onboarding';
 import Setup from './components/Setup';
 import Chat from './components/Chat';
@@ -93,7 +93,7 @@ export default function App() {
 
   // Handle first run flow
   if (db.firstRun) {
-    return <Onboarding onComplete={() => updateSettings({ userName: '' })} />; // Moves to setup
+    return <Onboarding onComplete={() => completeOnboarding()} />; // Moves to setup
   }
 
   // Handle setup profile flow

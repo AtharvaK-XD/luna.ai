@@ -130,6 +130,11 @@ export const getDb = (): LocalDatabase => {
 // Getters & Setters helpers
 export const getSettings = (): AppSettings => currentDb.settings;
 
+export const completeOnboarding = async (): Promise<void> => {
+  currentDb.firstRun = false;
+  await saveDatabase();
+};
+
 export const updateSettings = async (settings: Partial<AppSettings>): Promise<void> => {
   currentDb.settings = { ...currentDb.settings, ...settings };
   await saveDatabase();
