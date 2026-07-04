@@ -433,3 +433,52 @@ Keep responses concise, clear, and action-oriented. Provide Markdown formatting 
   // Ollama local server
   return generateOllamaStream(model, systemPrompt, messages, onChunk);
 };
+
+export const generateSummary = async (fileContent: string): Promise<string> => {
+  const settings = getSettings();
+  const model = settings.aiModel;
+  const geminiKey = settings.geminiKey || '';
+  const prompt = `Summarize the following file contents in a few key bullet points:\n\n${fileContent.substring(0, 4000)}`;
+
+  if (model === 'simulated' || (!geminiKey && model === 'gemini-flash')) {
+    const lines = fileContent.split('\n').map(l => l.trim()).filter(Boolean);
+    const keywords = Array.from(new Set(fileContent.match(/\b[a-zA-Z]{5,12}\b/g) || []))
+      .slice(0, 8)
+      .join(', ');
+    const firstLines = lines.slice(0, 3).map(l => `* ${l}`).join('\n');
+    return `File read successfully. Semantic outline:\n\n${firstLines}\n\n* **Keywords**: ${keywords || 'None'}\n* **File Info**: ${fileContent.length} characters processed locally.`;
+  }
+
+  if (model === 'gemini-flash') {
+    try {
+      const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/gemini-1.5-flash:generateContent?key=${geminiKey}`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ contents: [{ parts: [{ text: prompt }] }] })
+      });
+      if (res.ok) {
+        const data = await res.json();
+        return data.candidates?.[0]?.content?.parts?.[0]?.text || 'No summary returned.';
+      }
+    } catch (_) {}
+  }
+
+  // Ollama local server
+  try {
+    const res = await fetch(`${OLLAMA_HOST}/api/generate`, {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        model,
+        prompt,
+        stream: false
+      })
+    });
+    if (res.ok) {
+      const data = await res.json();
+      return data.response || 'No summary returned.';
+    }
+  } catch (_) {}
+
+  return `File read successfully. Length: ${fileContent.length} bytes.`;
+};

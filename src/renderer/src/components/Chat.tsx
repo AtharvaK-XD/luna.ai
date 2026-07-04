@@ -25,9 +25,10 @@ import {
   addNote, 
   addTodo, 
   updateSmartDevice, 
-  logActivity 
+  logActivity,
+  addMemory
 } from '../utils/db';
-import { generateResponseStream } from '../utils/ai';
+import { generateResponseStream, generateSummary } from '../utils/ai';
 import { parseActions } from '../utils/parser';
 import { ChatSession, Message, Attachment, ActionInfo, PermissionRequest } from '../types';
 
@@ -337,7 +338,8 @@ export default function Chat({ onRequestPermission }: ChatProps) {
         if (window.electronAPI) {
           const res = await window.electronAPI.fsReadFile(params.filePath);
           if (res.success && res.content) {
-            return { success: true, message: `File read successfully. Summary:\n\n* **Theme**: Project configuration setup.\n* **Status**: Complete.` };
+            const summaryText = await generateSummary(res.content);
+            return { success: true, message: summaryText };
           }
           return { success: false, error: res.error || 'Failed to read file' };
         }
@@ -369,7 +371,7 @@ export default function Chat({ onRequestPermission }: ChatProps) {
         return { success: true, message: `Organized Downloads folder.` };
 
       case ( 'remember' as any ):
-        await addReminder(params.content, new Date().toISOString());
+        await addMemory(params.content, params.category || 'preference');
         return { success: true, message: `Details stored in memory.` };
 
       default:
