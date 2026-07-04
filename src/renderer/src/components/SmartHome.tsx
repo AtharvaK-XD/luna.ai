@@ -1,5 +1,5 @@
 import { useState, useEffect } from 'react';
-import { Home, Lightbulb, Thermostat, Volume2, Coffee, ShieldAlert, Check } from 'lucide-react';
+import { Home, Lightbulb, Volume2, Coffee, Sparkles, Thermometer, ShieldCheck } from 'lucide-react';
 import { getSmartDevices, updateSmartDevice, subscribe, logActivity } from '../utils/db';
 import { SmartDevice } from '../types';
 
@@ -21,9 +21,9 @@ export default function SmartHome() {
     await updateSmartDevice(id, nextState);
     const dev = devices.find((d) => d.id === id);
     await logActivity(
-      'Smart Device Control',
+      'IoT Command',
       'success',
-      `Manually toggled "${dev?.name}" to ${nextState ? 'ON' : 'OFF'}`
+      `Simulated Smart Device "${dev?.name}" toggled to ${nextState ? 'ON' : 'OFF'}`
     );
   };
 
@@ -36,17 +36,23 @@ export default function SmartHome() {
   };
 
   const getDeviceIcon = (type: SmartDevice['type'], state: any) => {
-    const color = state ? 'var(--accent)' : 'var(--text-muted)';
-    const style = { color, filter: state ? 'drop-shadow(0 0 8px var(--accent-glow))' : 'none', transition: 'all 0.3s ease' };
+    const color = state ? 'var(--accent)' : 'rgba(255,255,255,0.2)';
+    const style = { 
+      color, 
+      filter: state ? 'drop-shadow(0 0 10px var(--accent-glow))' : 'none', 
+      transition: 'all 0.3s cubic-bezier(0.4, 0, 0.2, 1)' 
+    };
     
     switch (type) {
-      case 'light': return <Lightbulb size={24} style={style} />;
-      case 'thermostat': return <Volume2 size={0} style={{ display: 'none' }} />; // standard Thermostat icon from Lucide:
-      case 'speaker': return <Volume2 size={24} style={style} />;
-      case 'coffee': return <Coffee size={24} style={style} />;
-      default: return <Home size={24} style={style} />;
+      case 'light': return <Lightbulb size={22} style={style} />;
+      case 'speaker': return <Volume2 size={22} style={style} />;
+      case 'coffee': return <Coffee size={22} style={style} />;
+      default: return <Home size={22} style={style} />;
     }
   };
+
+  const activeDevicesCount = devices.filter((d) => !!d.state).length;
+  const currentTemp = devices.find((d) => d.type === 'thermostat')?.value || 22;
 
   return (
     <div style={{ padding: '30px', height: '100%', overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '24px' }}>
@@ -67,13 +73,51 @@ export default function SmartHome() {
           <Home size={24} />
         </div>
         <div>
-          <h2 className="font-title" style={{ fontSize: '22px', color: '#fff' }}>Simulated Smart Home</h2>
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Interactive IoT controller. Try commanding devices via the AI Companion chat!</p>
+          <h2 className="font-title" style={{ fontSize: '22px', color: '#fff' }}>Simulated IoT Network</h2>
+          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Interact with local smart devices. Try saying "turn on the bedroom light".</p>
         </div>
       </div>
 
-      {/* Grid */}
-      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(280px, 1fr))', gap: '20px' }}>
+      {/* Overview Statistics Banner */}
+      <div style={{ 
+        display: 'grid', 
+        gridTemplateColumns: 'repeat(3, 1fr)', 
+        gap: '16px',
+        width: '100%'
+      }}>
+        <div className="glass-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(255,255,255,0.01)' }}>
+          <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: 'rgba(16,185,129,0.1)', color: 'var(--success)', display: 'flex', alignItems: 'center', justifySelf: 'center', justifyContent: 'center' }}>
+            <ShieldCheck size={20} />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Active Nodes</span>
+            <strong style={{ fontSize: '20px', color: '#fff', fontFamily: 'Outfit' }}>{activeDevicesCount} / {devices.length} Devices</strong>
+          </div>
+        </div>
+
+        <div className="glass-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(255,255,255,0.01)' }}>
+          <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: 'rgba(99,102,241,0.1)', color: 'var(--accent)', display: 'flex', alignItems: 'center', justifySelf: 'center', justifyContent: 'center' }}>
+            <Thermometer size={20} />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>Climate Zone</span>
+            <strong style={{ fontSize: '20px', color: '#fff', fontFamily: 'Outfit' }}>{currentTemp}°C Setpoint</strong>
+          </div>
+        </div>
+
+        <div className="glass-card" style={{ padding: '20px', display: 'flex', alignItems: 'center', gap: '16px', background: 'rgba(255,255,255,0.01)' }}>
+          <div style={{ width: '40px', height: '40px', borderRadius: '8px', background: 'rgba(245,158,11,0.1)', color: 'var(--warning)', display: 'flex', alignItems: 'center', justifySelf: 'center', justifyContent: 'center' }}>
+            <Sparkles size={20} />
+          </div>
+          <div style={{ display: 'flex', flexDirection: 'column' }}>
+            <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase', fontWeight: 600 }}>IoT Bridge</span>
+            <strong style={{ fontSize: '20px', color: '#fff', fontFamily: 'Outfit' }}>Local MQTT Simulator</strong>
+          </div>
+        </div>
+      </div>
+
+      {/* Devices Grid */}
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(300px, 1fr))', gap: '20px' }}>
         
         {devices.map((device) => {
           const isLight = device.type === 'light';
@@ -90,69 +134,80 @@ export default function SmartHome() {
                 display: 'flex',
                 flexDirection: 'column',
                 gap: '16px',
-                padding: '20px',
-                background: isOn ? 'rgba(255,255,255,0.03)' : 'rgba(255,255,255,0.01)',
-                borderColor: isOn ? 'var(--accent-glow)' : 'var(--glass-border)',
-                transition: 'all 0.3s ease'
+                padding: '24px',
+                background: isOn ? 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(99,102,241,0.03) 100%)' : 'rgba(255,255,255,0.01)',
+                borderColor: isOn ? 'rgba(99,102,241,0.22)' : 'var(--glass-border)',
+                transition: 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                boxShadow: isOn ? '0 10px 30px rgba(99,102,241,0.06)' : 'none'
               }}
             >
-              {/* Header card info */}
+              {/* Header */}
               <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  {isThermostat ? (
-                    <span style={{ color: isOn ? 'var(--accent)' : 'var(--text-muted)' }}>
-                      {/* Thermostat custom icon */}
-                      <span style={{ fontSize: '24px', fontWeight: 600 }}>°C</span>
-                    </span>
-                  ) : (
-                    getDeviceIcon(device.type, device.state)
-                  )}
+                <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+                  <div style={{
+                    width: '38px',
+                    height: '38px',
+                    borderRadius: '50%',
+                    background: isOn ? 'var(--accent-glow)' : 'rgba(255,255,255,0.03)',
+                    border: '1px solid var(--glass-border)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    transition: 'all 0.3s'
+                  }}>
+                    {isThermostat ? (
+                      <span style={{ fontSize: '14px', fontWeight: 700, color: isOn ? 'var(--accent)' : 'var(--text-muted)' }}>°C</span>
+                    ) : (
+                      getDeviceIcon(device.type, device.state)
+                    )}
+                  </div>
                   <div style={{ display: 'flex', flexDirection: 'column' }}>
                     <span style={{ fontSize: '14px', fontWeight: 600, color: '#fff' }}>{device.name}</span>
-                    <span style={{ fontSize: '11px', color: 'var(--text-muted)', textTransform: 'uppercase' }}>
+                    <span style={{ fontSize: '10px', color: 'var(--text-muted)', textTransform: 'uppercase', letterSpacing: '0.5px' }}>
                       {device.type}
                     </span>
                   </div>
                 </div>
 
-                {/* Main Toggle Switch */}
+                {/* Switch button */}
                 {!isSpeaker && (
                   <button
                     onClick={() => handleToggle(device.id, !!device.state)}
                     style={{
-                      width: '40px',
-                      height: '22px',
-                      borderRadius: '11px',
-                      background: isOn ? 'var(--accent)' : 'rgba(255,255,255,0.1)',
+                      width: '42px',
+                      height: '24px',
+                      borderRadius: '12px',
+                      background: isOn ? 'var(--accent)' : 'rgba(255,255,255,0.08)',
                       border: 'none',
                       position: 'relative',
                       cursor: 'pointer',
-                      transition: 'background 0.3s ease'
+                      transition: 'background 0.3s ease',
+                      outline: 'none'
                     }}
                   >
                     <div style={{
-                      width: '16px',
-                      height: '16px',
+                      width: '18px',
+                      height: '18px',
                       borderRadius: '50%',
                       background: '#fff',
                       position: 'absolute',
                       top: '3px',
                       left: isOn ? '21px' : '3px',
-                      transition: 'left 0.3s cubic-bezier(0.4, 0, 0.2, 1)'
+                      transition: 'left 0.25s cubic-bezier(0.25, 0.8, 0.25, 1)',
+                      boxShadow: '0 1px 3px rgba(0,0,0,0.4)'
                     }}></div>
                   </button>
                 )}
               </div>
 
-              {/* Body controls (e.g. range sliders, thermostats, volume values) */}
-              <div style={{ borderTop: '1px solid var(--glass-border)', paddingTop: '14px', marginTop: '4px' }}>
+              {/* Controls */}
+              <div style={{ borderTop: '1px solid var(--glass-border)', paddingTop: '16px' }}>
                 
-                {/* 1. Lights dimmer */}
                 {isLight && (
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '12px', color: 'var(--text-muted)' }}>
-                      <span>Brightness</span>
-                      <span>{device.value}%</span>
+                  <div style={{ display: 'flex', flexDirection: 'column', gap: '10px' }}>
+                    <div style={{ display: 'flex', justifyContent: 'space-between', fontSize: '11px', color: 'var(--text-muted)', fontWeight: 500 }}>
+                      <span>Dimmer Settings</span>
+                      <span style={{ color: isOn ? 'var(--accent)' : 'inherit', fontWeight: 600 }}>{device.value}%</span>
                     </div>
                     <input
                       type="range"
@@ -162,37 +217,34 @@ export default function SmartHome() {
                       onChange={(e) => handleSliderChange(device.id, Number(e.target.value))}
                       disabled={!isOn}
                       style={{
-                        width: '100%',
-                        cursor: isOn ? 'pointer' : 'not-allowed',
-                        accentColor: 'var(--accent)',
-                        opacity: isOn ? 1 : 0.4
+                        opacity: isOn ? 1 : 0.3,
+                        cursor: isOn ? 'pointer' : 'not-allowed'
                       }}
                     />
                   </div>
                 )}
 
-                {/* 2. Thermostat Temp increments */}
                 {isThermostat && (
                   <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-                    <span style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Target Temp</span>
+                    <span style={{ fontSize: '12px', color: 'var(--text-muted)', fontWeight: 500 }}>Target Setpoint</span>
                     
                     <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       <button
                         onClick={() => updateSmartDevice(device.id, true, Number(device.value || 22) - 1)}
                         disabled={!isOn}
                         className="btn-secondary"
-                        style={{ padding: '4px 10px', fontSize: '14px', cursor: isOn ? 'pointer' : 'not-allowed' }}
+                        style={{ padding: '6px 12px', fontSize: '13px', borderRadius: '6px', height: '28px', minWidth: '32px', justifyContent: 'center' }}
                       >
                         -
                       </button>
-                      <strong style={{ fontSize: '18px', color: '#fff', fontFamily: 'Outfit, sans-serif' }}>
+                      <strong style={{ fontSize: '18px', color: '#fff', fontFamily: 'Outfit', minWidth: '40px', textAlign: 'center' }}>
                         {device.value}°C
                       </strong>
                       <button
                         onClick={() => updateSmartDevice(device.id, true, Number(device.value || 22) + 1)}
                         disabled={!isOn}
                         className="btn-secondary"
-                        style={{ padding: '4px 10px', fontSize: '14px', cursor: isOn ? 'pointer' : 'not-allowed' }}
+                        style={{ padding: '6px 12px', fontSize: '13px', borderRadius: '6px', height: '28px', minWidth: '32px', justifyContent: 'center' }}
                       >
                         +
                       </button>
@@ -200,28 +252,34 @@ export default function SmartHome() {
                   </div>
                 )}
 
-                {/* 3. Speaker controls */}
                 {isSpeaker && (
                   <div style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
-                      <span style={{ color: 'var(--text-muted)' }}>Status:</span>
-                      <strong style={{ color: isOn ? 'var(--accent)' : 'var(--text-muted)' }}>
+                      <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>Playback State</span>
+                      <span style={{ 
+                        color: isOn ? 'var(--accent)' : 'var(--text-muted)', 
+                        fontWeight: 600,
+                        fontSize: '11px',
+                        background: isOn ? 'var(--accent-glow)' : 'rgba(255,255,255,0.03)',
+                        padding: '2px 8px',
+                        borderRadius: '4px'
+                      }}>
                         {String(device.value || 'Paused')}
-                      </strong>
+                      </span>
                     </div>
 
                     <div style={{ display: 'flex', gap: '8px' }}>
                       <button
                         onClick={() => handleSpeakerState(device.id, true)}
                         className={isOn ? 'btn-accent' : 'btn-secondary'}
-                        style={{ flex: 1, padding: '6px', fontSize: '11px', justifyContent: 'center' }}
+                        style={{ flex: 1, padding: '8px', fontSize: '12px', justifyContent: 'center', height: '32px' }}
                       >
                         Play
                       </button>
                       <button
                         onClick={() => handleSpeakerState(device.id, false)}
                         className={!isOn ? 'btn-accent' : 'btn-secondary'}
-                        style={{ flex: 1, padding: '6px', fontSize: '11px', justifyContent: 'center', background: !isOn ? 'rgba(255,255,255,0.1)' : 'transparent' }}
+                        style={{ flex: 1, padding: '8px', fontSize: '12px', justifyContent: 'center', height: '32px', background: !isOn ? 'rgba(255,255,255,0.1)' : 'transparent' }}
                       >
                         Pause
                       </button>
@@ -229,16 +287,15 @@ export default function SmartHome() {
                   </div>
                 )}
 
-                {/* 4. Coffee Brewer animation indicator */}
                 {isCoffee && (
                   <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', fontSize: '12px' }}>
-                    <span style={{ color: 'var(--text-muted)' }}>Activity:</span>
+                    <span style={{ color: 'var(--text-muted)', fontWeight: 500 }}>Heating Status</span>
                     <span style={{
                       color: isOn ? '#f59e0b' : 'var(--text-muted)',
                       fontWeight: 600,
-                      animation: isOn ? 'float 2s infinite' : 'none'
+                      animation: isOn ? 'float 1.5s infinite' : 'none'
                     }}>
-                      {isOn ? '☕ Brewing Espresso...' : 'Idle'}
+                      {isOn ? '☕ Brewing Espresso...' : 'Off'}
                     </span>
                   </div>
                 )}
