@@ -101,10 +101,9 @@ export default function TaskAssistant() {
     setNoteContent(note.content);
   };
 
-  // Handle Reminder operations
   const handleAddReminder = async () => {
     if (!reminderTitle.trim() || !reminderTime) return;
-    await addReminder(reminderTitle.trim(), new Date(reminderTime).toISOString());
+    await addReminder(reminderTitle.trim(), reminderTime);
     setReminderTitle('');
     setReminderTime('');
   };
@@ -117,7 +116,6 @@ export default function TaskAssistant() {
     await deleteReminder(id);
   };
 
-  // Handle Todo operations
   const handleAddTodo = async () => {
     if (!todoText.trim()) return;
     await addTodo(todoText.trim());
@@ -133,34 +131,34 @@ export default function TaskAssistant() {
   };
 
   return (
-    <div style={{ padding: '30px', height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: '20px' }}>
+    <div style={{ padding: '30px', height: '100%', overflow: 'hidden', display: 'flex', flexDirection: 'column', gap: '24px', background: 'var(--bg-main)' }}>
       
       {/* Title Header */}
-      <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
         <div style={{
-          width: '44px',
-          height: '44px',
-          borderRadius: '12px',
-          background: 'var(--accent-glow)',
+          width: '32px',
+          height: '32px',
+          borderRadius: '4px',
+          background: 'var(--btn-hover)',
+          border: '1px solid var(--border-color)',
           color: 'var(--accent)',
           display: 'flex',
           alignItems: 'center',
-          justifyContent: 'center',
-          boxShadow: '0 8px 24px var(--accent-glow)'
+          justifyContent: 'center'
         }}>
-          <CheckSquare size={24} />
+          <CheckSquare size={16} />
         </div>
         <div>
-          <h2 className="font-title" style={{ fontSize: '22px', color: '#fff' }}>Task Center</h2>
-          <p style={{ fontSize: '13px', color: 'var(--text-muted)' }}>Manage notes, reminders, and checklist items.</p>
+          <h2 className="font-title" style={{ fontSize: '18px', color: '#fff', fontWeight: 600 }}>Task Center</h2>
+          <p style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Workspace notes, reminders, and checklist items.</p>
         </div>
       </div>
 
       {/* Navigation tabs */}
       <div style={{
         display: 'flex',
-        borderBottom: '1px solid var(--glass-border)',
-        gap: '24px',
+        borderBottom: '1px solid var(--border-color)',
+        gap: '20px',
         paddingBottom: '2px'
       }}>
         {[
@@ -181,24 +179,25 @@ export default function TaskAssistant() {
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
-                gap: '8px',
-                padding: '12px 4px',
-                fontSize: '14px',
+                gap: '6px',
+                padding: '10px 2px',
+                fontSize: '13px',
                 fontWeight: isActive ? 600 : 500,
                 borderBottom: isActive ? '2px solid var(--accent)' : '2px solid transparent',
-                transition: 'all 0.2s ease',
+                transition: 'all 0.15s ease',
                 fontFamily: 'inherit'
               }}
             >
-              <Icon size={16} />
+              <Icon size={14} />
               {tab.label}
               <span style={{
-                fontSize: '10px',
-                background: isActive ? 'var(--accent-glow)' : 'rgba(255,255,255,0.05)',
-                color: isActive ? 'var(--accent)' : 'var(--text-muted)',
-                padding: '2px 6px',
-                borderRadius: '10px',
-                fontWeight: 600
+                fontSize: '9px',
+                background: isActive ? 'var(--accent)' : 'var(--border-color)',
+                color: isActive ? 'var(--accent-text)' : 'var(--text-muted)',
+                padding: '1px 5px',
+                borderRadius: '3px',
+                fontWeight: 600,
+                marginLeft: '4px'
               }}>
                 {tab.count}
               </span>
@@ -212,19 +211,19 @@ export default function TaskAssistant() {
         
         {/* TAB 1: NOTES */}
         {activeTab === 'notes' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '260px 1fr', gap: '24px', height: '100%' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '220px 1fr', gap: '24px', height: '100%' }}>
             
             {/* Notes List Column */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', borderRight: '1px solid var(--glass-border)', paddingRight: '20px', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', borderRight: '1px solid var(--border-color)', paddingRight: '20px', overflowY: 'auto' }}>
               <button
                 onClick={handleCreateNewNoteBtn}
-                className="btn-accent"
-                style={{ width: '100%', justifyContent: 'center', fontSize: '13px', padding: '8px' }}
+                className="btn-secondary"
+                style={{ width: '100%', justifyContent: 'center', fontSize: '12px', padding: '8px' }}
               >
-                <Plus size={14} /> New Note
+                <Plus size={12} /> New Note
               </button>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', marginTop: '8px' }}>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', marginTop: '8px' }}>
                 {notes.map((n) => {
                   const isSelected = n.id === activeNoteId;
                   return (
@@ -233,31 +232,31 @@ export default function TaskAssistant() {
                       onClick={() => selectNote(n)}
                       style={{
                         padding: '10px 12px',
-                        borderRadius: '8px',
+                        borderRadius: '4px',
                         cursor: 'pointer',
-                        background: isSelected ? 'rgba(255,255,255,0.04)' : 'transparent',
-                        border: isSelected ? '1px solid var(--glass-border)' : '1px solid transparent',
-                        transition: 'all 0.2s ease',
+                        background: isSelected ? 'var(--btn-hover)' : 'transparent',
+                        border: isSelected ? '1px solid var(--border-color)' : '1px solid transparent',
+                        transition: 'all 0.15s ease',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '4px'
+                        gap: '2px'
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <span style={{ fontSize: '13px', fontWeight: 600, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '80%' }}>
+                        <span style={{ fontSize: '13px', fontWeight: 500, color: '#fff', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', width: '80%' }}>
                           {n.title || 'Untitled'}
                         </span>
                         <button
                           onClick={(e) => handleDeleteNote(n.id, e)}
-                          style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.2)', cursor: 'pointer' }}
+                          style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.15)', cursor: 'pointer' }}
                           onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--danger)')}
-                          onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.2)')}
+                          onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.15)')}
                         >
-                          <Trash2 size={12} />
+                          <Trash2 size={11} />
                         </button>
                       </div>
                       <span style={{ fontSize: '11px', color: 'var(--text-muted)', whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis' }}>
-                        {n.content || 'Empty note'}
+                        {n.content || 'Empty note content...'}
                       </span>
                     </div>
                   );
@@ -265,48 +264,44 @@ export default function TaskAssistant() {
               </div>
             </div>
 
-            {/* Note Editor Column */}
-            <div className="glass-container" style={{ padding: '24px', display: 'flex', flexDirection: 'column', gap: '16px', height: '100%' }}>
-              <div style={{ display: 'flex', gap: '16px', alignItems: 'center' }}>
-                <input
-                  type="text"
-                  placeholder="Note Title"
-                  value={noteTitle}
-                  onChange={(e) => setNoteTitle(e.target.value)}
-                  disabled={activeNoteId !== null}
-                  className="input-field"
-                  style={{
-                    fontSize: '18px',
-                    fontWeight: 600,
-                    background: 'transparent',
-                    border: 'none',
-                    borderBottom: activeNoteId ? 'none' : '1px solid var(--glass-border)',
-                    borderRadius: 0,
-                    padding: '4px 0'
-                  }}
-                />
-                
+            {/* Note Editor Area */}
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', height: '100%' }}>
+              <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                {activeNoteId ? (
+                  <h3 style={{ fontSize: '15px', color: '#fff', fontWeight: 600 }}>{noteTitle || 'Untitled Note'}</h3>
+                ) : (
+                  <input
+                    type="text"
+                    placeholder="New Note Title..."
+                    value={noteTitle}
+                    onChange={(e) => setNoteTitle(e.target.value)}
+                    className="input-field"
+                    style={{ maxWidth: '300px', padding: '8px 12px' }}
+                  />
+                )}
+
                 <button
                   onClick={handleSaveNote}
                   className="btn-accent"
-                  style={{ padding: '8px 14px', fontSize: '12px' }}
+                  style={{ gap: '6px', padding: '8px 14px' }}
                 >
                   <Save size={14} /> Save Note
                 </button>
               </div>
 
               <textarea
-                placeholder="Start writing..."
+                placeholder="Start drafting note contents..."
                 value={noteContent}
                 onChange={(e) => setNoteContent(e.target.value)}
                 className="input-field"
                 style={{
                   flex: 1,
-                  background: 'rgba(0,0,0,0.1)',
-                  padding: '16px',
+                  background: 'var(--input-bg)',
+                  padding: '14px',
                   resize: 'none',
-                  fontSize: '14px',
-                  lineHeight: '1.6'
+                  fontSize: '13px',
+                  lineHeight: '1.6',
+                  borderRadius: '4px'
                 }}
               />
             </div>
@@ -315,31 +310,41 @@ export default function TaskAssistant() {
 
         {/* TAB 2: REMINDERS */}
         {activeTab === 'reminders' && (
-          <div style={{ display: 'grid', gridTemplateColumns: '320px 1fr', gap: '24px', height: '100%', overflowY: 'auto' }}>
+          <div style={{ display: 'grid', gridTemplateColumns: '280px 1fr', gap: '24px', height: '100%', overflowY: 'auto' }}>
             
             {/* Form */}
-            <div className="glass-container" style={{ padding: '20px', display: 'flex', flexDirection: 'column', gap: '16px', alignSelf: 'start' }}>
-              <h3 style={{ fontSize: '15px', color: '#fff' }}>Schedule Reminder</h3>
+            <div style={{ 
+              padding: '20px', 
+              display: 'flex', 
+              flexDirection: 'column', 
+              gap: '14px', 
+              alignSelf: 'start',
+              border: '1px solid var(--border-color)',
+              background: 'var(--input-bg)',
+              borderRadius: '4px'
+            }}>
+              <h3 style={{ fontSize: '14px', color: '#fff', fontWeight: 600 }}>Schedule Reminder</h3>
               
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <label style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Reminder Title</label>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Reminder Title</label>
                 <input
                   type="text"
-                  placeholder="e.g. Stand up & stretch"
+                  placeholder="e.g. Code Review"
                   value={reminderTitle}
                   onChange={(e) => setReminderTitle(e.target.value)}
                   className="input-field"
+                  style={{ padding: '8px 12px' }}
                 />
               </div>
 
-              <div style={{ display: 'flex', flexDirection: 'column', gap: '8px' }}>
-                <label style={{ fontSize: '12px', color: 'var(--text-muted)' }}>Target Time</label>
+              <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+                <label style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Target Time</label>
                 <input
                   type="datetime-local"
                   value={reminderTime}
                   onChange={(e) => setReminderTime(e.target.value)}
                   className="input-field"
-                  style={{ colorScheme: 'dark', cursor: 'pointer' }}
+                  style={{ colorScheme: 'dark', cursor: 'pointer', padding: '8px 12px' }}
                 />
               </div>
 
@@ -354,36 +359,38 @@ export default function TaskAssistant() {
             </div>
 
             {/* List */}
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', overflowY: 'auto' }}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', overflowY: 'auto' }}>
               {reminders.length === 0 ? (
-                <div className="glass-card flex-center" style={{ height: '200px', flexDirection: 'column', color: 'var(--text-muted)', gap: '12px' }}>
-                  <Bell size={32} style={{ color: 'rgba(255,255,255,0.1)' }} />
-                  <span>No scheduled reminders active.</span>
+                <div style={{ height: '140px', border: '1px dashed var(--border-color)', borderRadius: '4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', gap: '8px' }}>
+                  <Bell size={24} style={{ color: 'var(--border-color)' }} />
+                  <span style={{ fontSize: '12px' }}>No scheduled reminders active.</span>
                 </div>
               ) : (
                 reminders.map((r) => (
                   <div
                     key={r.id}
-                    className="glass-card"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       opacity: r.completed ? 0.6 : 1,
-                      padding: '16px 20px'
+                      padding: '12px 16px',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '4px',
+                      background: 'var(--bg-sidebar)'
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
                       <button
                         onClick={() => handleToggleReminder(r.id)}
                         style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: r.completed ? 'var(--success)' : 'var(--text-muted)', display: 'flex' }}
                       >
-                        {r.completed ? <CheckCircle2 size={20} /> : <Circle size={20} />}
+                        {r.completed ? <CheckCircle2 size={18} /> : <Circle size={18} />}
                       </button>
                       
-                      <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+                      <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
                         <span style={{
-                          fontSize: '14px',
+                          fontSize: '13px',
                           color: '#fff',
                           fontWeight: 500,
                           textDecoration: r.completed ? 'line-through' : 'none'
@@ -399,11 +406,11 @@ export default function TaskAssistant() {
 
                     <button
                       onClick={() => handleDeleteReminder(r.id)}
-                      style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.2)', cursor: 'pointer' }}
+                      style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.15)', cursor: 'pointer' }}
                       onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--danger)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.2)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.15)')}
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </button>
                   </div>
                 ))
@@ -414,52 +421,55 @@ export default function TaskAssistant() {
 
         {/* TAB 3: TODOS */}
         {activeTab === 'todos' && (
-          <div style={{ maxWidth: '640px', margin: '0 auto', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '16px' }}>
+          <div style={{ maxWidth: '600px', width: '100%', height: '100%', display: 'flex', flexDirection: 'column', gap: '14px' }}>
             {/* Input Form */}
-            <div style={{ display: 'flex', gap: '12px' }}>
+            <div style={{ display: 'flex', gap: '10px' }}>
               <input
                 type="text"
-                placeholder="Add item to workspace checklist..."
+                placeholder="Add item to checklist..."
                 value={todoText}
                 onChange={(e) => setTodoText(e.target.value)}
                 onKeyDown={(e) => e.key === 'Enter' && handleAddTodo()}
                 className="input-field"
+                style={{ padding: '8px 12px' }}
               />
               <button
                 onClick={handleAddTodo}
-                className="btn-accent"
-                style={{ padding: '0 16px', gap: '4px' }}
+                className="btn-secondary"
+                style={{ padding: '0 14px', gap: '4px' }}
               >
-                Add <Plus size={16} />
+                Add <Plus size={14} />
               </button>
             </div>
 
             {/* Checklist items */}
-            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+            <div style={{ flex: 1, overflowY: 'auto', display: 'flex', flexDirection: 'column', gap: '6px' }}>
               {todos.length === 0 ? (
-                <div className="glass-card flex-center" style={{ height: '200px', flexDirection: 'column', color: 'var(--text-muted)', gap: '12px' }}>
-                  <CheckSquare size={32} style={{ color: 'rgba(255,255,255,0.1)' }} />
-                  <span>No to-do checklist items.</span>
+                <div style={{ height: '140px', border: '1px dashed var(--border-color)', borderRadius: '4px', display: 'flex', flexDirection: 'column', alignItems: 'center', justifyContent: 'center', color: 'var(--text-muted)', gap: '8px' }}>
+                  <CheckSquare size={24} style={{ color: 'var(--border-color)' }} />
+                  <span style={{ fontSize: '12px' }}>No to-do checklist items.</span>
                 </div>
               ) : (
                 todos.map((t) => (
                   <div
                     key={t.id}
-                    className="glass-card"
                     style={{
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
-                      padding: '12px 16px',
+                      padding: '10px 14px',
+                      border: '1px solid var(--border-color)',
+                      borderRadius: '4px',
+                      background: 'var(--bg-sidebar)',
                       opacity: t.completed ? 0.6 : 1
                     }}
                   >
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
+                    <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
                       <button
                         onClick={() => handleToggleTodo(t.id)}
                         style={{ background: 'transparent', border: 'none', cursor: 'pointer', color: t.completed ? 'var(--success)' : 'var(--text-muted)', display: 'flex' }}
                       >
-                        {t.completed ? <CheckCircle2 size={18} /> : <Circle size={18} />}
+                        {t.completed ? <CheckCircle2 size={16} /> : <Circle size={16} />}
                       </button>
                       <span style={{
                         fontSize: '13px',
@@ -472,11 +482,11 @@ export default function TaskAssistant() {
 
                     <button
                       onClick={() => handleDeleteTodo(t.id)}
-                      style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.2)', cursor: 'pointer' }}
+                      style={{ background: 'transparent', border: 'none', color: 'rgba(255,255,255,0.15)', cursor: 'pointer' }}
                       onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--danger)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.2)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.15)')}
                     >
-                      <Trash2 size={14} />
+                      <Trash2 size={13} />
                     </button>
                   </div>
                 ))

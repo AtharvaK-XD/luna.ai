@@ -11,7 +11,6 @@ import {
   FileText, 
   X, 
   Play, 
-  Compass,
   FolderOpen,
   ArrowRight,
   Sparkles,
@@ -51,7 +50,6 @@ export default function Chat({ onRequestPermission }: ChatProps) {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
 
-  // Read configurations to extract user nickname
   const settings = getSettings();
   const userInitial = settings.userName ? settings.userName.charAt(0).toUpperCase() : 'U';
   const aiInitial = settings.assistantName ? settings.assistantName.charAt(0).toUpperCase() : 'L';
@@ -140,8 +138,7 @@ export default function Chat({ onRequestPermission }: ChatProps) {
   const handleAttachFile = async () => {
     const mockFiles: Attachment[] = [
       { name: 'resume.txt', path: 'C:\\Users\\ATHARVA\\Documents\\resume.txt', type: 'text', size: 1240 },
-      { name: 'overview.md', path: 'C:\\Users\\ATHARVA\\Desktop\\overview.md', type: 'text', size: 850 },
-      { name: 'financials.pdf', path: 'C:\\Users\\ATHARVA\\Downloads\\financials.pdf', type: 'pdf', size: 245000 }
+      { name: 'overview.md', path: 'C:\\Users\\ATHARVA\\Desktop\\overview.md', type: 'text', size: 850 }
     ];
 
     const file = mockFiles[Math.floor(Math.random() * mockFiles.length)];
@@ -165,7 +162,7 @@ export default function Chat({ onRequestPermission }: ChatProps) {
     const updatedMessages = [...activeSession.messages, userMessage];
     const sessionUpdate: ChatSession = {
       ...activeSession,
-      title: activeSession.messages.length === 0 ? (textToSend.substring(0, 18) || 'Document Load') : activeSession.title,
+      title: activeSession.messages.length === 0 ? (textToSend.substring(0, 18) || 'Document Log') : activeSession.title,
       messages: updatedMessages
     };
 
@@ -217,7 +214,7 @@ export default function Chat({ onRequestPermission }: ChatProps) {
       const errorMessage: Message = {
         id: Math.random().toString(36).substring(7),
         sender: 'assistant',
-        text: `Error connecting to Ollama local core: ${e.message}. Adjust model cores in Settings.`,
+        text: `Error connecting to local core: ${e.message}`,
         timestamp: new Date().toISOString()
       };
       saveSession({
@@ -340,11 +337,11 @@ export default function Chat({ onRequestPermission }: ChatProps) {
         if (window.electronAPI) {
           const res = await window.electronAPI.fsReadFile(params.filePath);
           if (res.success && res.content) {
-            return { success: true, message: `File read successfully. Summary:\n\n* **Theme**: Project configuration setup.\n* **Status**: Complete.\n* **Dependencies**: React, Vite, Electron.` };
+            return { success: true, message: `File read successfully. Summary:\n\n* **Theme**: Project configuration setup.\n* **Status**: Complete.` };
           }
           return { success: false, error: res.error || 'Failed to read file' };
         }
-        return { success: true, message: `Document resume.txt processed:\n\n* **Candidate**: Atharva K\n* **Focus**: Full-Stack development & local AI systems.\n* **Core Skills**: Electron, Vite, TypeScript, React.` };
+        return { success: true, message: `Document resume.txt processed.` };
 
       case 'organize_files':
         if (window.electronAPI) {
@@ -358,7 +355,6 @@ export default function Chat({ onRequestPermission }: ChatProps) {
               let folder = 'Other';
               if (['jpg','png','svg','gif'].includes(ext)) folder = 'Images';
               else if (['pdf','txt','md','docx'].includes(ext)) folder = 'Documents';
-              else if (['zip','rar'].includes(ext)) folder = 'Archives';
               
               const newDir = `${params.dirPath}\\${folder}`;
               await window.electronAPI.fsWriteFile(`${newDir}\\.keep`, '');
@@ -389,36 +385,38 @@ export default function Chat({ onRequestPermission }: ChatProps) {
   ];
 
   return (
-    <div className="floating-pane" style={{ display: 'flex', flexDirection: 'row', gap: '14px', flex: 1, margin: '14px' }}>
+    <div style={{ display: 'flex', flexDirection: 'row', flex: 1, height: '100%', overflow: 'hidden' }}>
       
-      {/* Sidebar: Sessions (Floating panel) */}
-      <div className="glass-container" style={{
-        width: '240px',
+      {/* Sidebar: Chat History List */}
+      <div style={{
+        width: '230px',
         display: 'flex',
         flexDirection: 'column',
-        padding: '20px 14px',
+        padding: '24px 16px',
+        background: 'var(--bg-sidebar)',
+        borderRight: '1px solid var(--border-color)',
         justifyContent: 'space-between',
         height: '100%'
       }}>
         <div>
           <button
             onClick={createNewSession}
-            className="btn-accent"
-            style={{ width: '100%', justifyContent: 'center', gap: '8px', fontSize: '13px' }}
+            className="btn-secondary"
+            style={{ width: '100%', justifyContent: 'center', gap: '6px', fontSize: '12px', padding: '10px' }}
           >
-            <Plus size={16} /> New Chat
+            <Plus size={14} /> New Chat
           </button>
 
           <div style={{ 
             marginTop: '24px', 
             display: 'flex', 
             flexDirection: 'column', 
-            gap: '6px', 
+            gap: '4px', 
             maxHeight: '480px', 
             overflowY: 'auto' 
           }}>
-            <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.25)', letterSpacing: '1px', paddingLeft: '8px', textTransform: 'uppercase', marginBottom: '4px' }}>
-              Conversations
+            <span style={{ fontSize: '10px', fontWeight: 600, color: 'var(--text-muted)', letterSpacing: '0.5px', paddingLeft: '8px', textTransform: 'uppercase', marginBottom: '4px' }}>
+              History
             </span>
             {sessions.map((s) => {
               const isActive = s.id === activeSessionId;
@@ -430,15 +428,15 @@ export default function Chat({ onRequestPermission }: ChatProps) {
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    padding: '10px 12px',
-                    borderRadius: '8px',
+                    padding: '8px 10px',
+                    borderRadius: '4px',
                     cursor: 'pointer',
-                    background: isActive ? 'rgba(255,255,255,0.03)' : 'transparent',
-                    border: isActive ? '1px solid var(--glass-border)' : '1px solid transparent',
+                    background: isActive ? 'var(--btn-hover)' : 'transparent',
+                    border: isActive ? '1px solid var(--border-color)' : '1px solid transparent',
                     color: isActive ? '#fff' : 'var(--text-muted)',
-                    transition: 'all 0.2s',
+                    transition: 'all 0.15s ease',
                     fontSize: '13px',
-                    fontWeight: isActive ? 600 : 500
+                    fontWeight: isActive ? 500 : 400
                   }}
                 >
                   <span style={{ whiteSpace: 'nowrap', overflow: 'hidden', textOverflow: 'ellipsis', flex: 1 }}>
@@ -450,15 +448,15 @@ export default function Chat({ onRequestPermission }: ChatProps) {
                       style={{
                         background: 'transparent',
                         border: 'none',
-                        color: 'rgba(255,255,255,0.2)',
+                        color: 'rgba(255,255,255,0.15)',
                         cursor: 'pointer',
                         display: 'flex',
                         alignItems: 'center'
                       }}
                       onMouseEnter={(e) => (e.currentTarget.style.color = 'var(--danger)')}
-                      onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.2)')}
+                      onMouseLeave={(e) => (e.currentTarget.style.color = 'rgba(255,255,255,0.15)')}
                     >
-                      <Trash2 size={12} />
+                      <Trash2 size={11} />
                     </button>
                   )}
                 </div>
@@ -467,28 +465,27 @@ export default function Chat({ onRequestPermission }: ChatProps) {
           </div>
         </div>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderTop: '1px solid var(--glass-border)', paddingTop: '16px', color: 'var(--text-muted)', fontSize: '11px' }}>
-          <Bot size={14} style={{ color: 'var(--accent)' }} />
-          <span>Local execution thread ready</span>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', borderTop: '1px solid var(--border-color)', paddingTop: '16px', color: 'var(--text-muted)', fontSize: '11px' }}>
+          <Bot size={13} />
+          <span>Local core operational</span>
         </div>
       </div>
 
-      {/* Main Chat Panel (Floating panel) */}
-      <div className="glass-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
+      {/* Main Chat Workspace */}
+      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden', background: 'var(--bg-main)' }}>
         
         {/* Top Header */}
         <div style={{
-          height: '60px',
-          borderBottom: '1px solid var(--glass-border)',
+          height: '56px',
+          borderBottom: '1px solid var(--border-color)',
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '0 24px',
-          background: 'rgba(0,0,0,0.15)'
+          background: 'var(--bg-main)'
         }}>
           <div>
-            <h3 style={{ fontSize: '14px', color: '#fff', fontWeight: 600 }}>{activeSession?.title || 'Companion'}</h3>
-            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Conversational assistant thread</span>
+            <h3 style={{ fontSize: '13px', color: '#fff', fontWeight: 600 }}>{activeSession?.title || 'Companion'}</h3>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -496,20 +493,20 @@ export default function Chat({ onRequestPermission }: ChatProps) {
               onClick={() => setTtsActive(!ttsActive)}
               title={ttsActive ? 'Disable TTS Readback' : 'Enable TTS Readback'}
               style={{
-                background: ttsActive ? 'var(--accent-glow)' : 'rgba(255,255,255,0.03)',
-                border: '1px solid var(--glass-border)',
+                background: ttsActive ? 'var(--btn-hover)' : 'transparent',
+                border: '1px solid var(--border-color)',
                 color: ttsActive ? 'var(--accent)' : 'var(--text-muted)',
-                width: '36px',
-                height: '36px',
-                borderRadius: '8px',
+                width: '32px',
+                height: '32px',
+                borderRadius: '4px',
                 cursor: 'pointer',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                transition: 'all 0.2s'
+                transition: 'all 0.15s ease'
               }}
             >
-              {ttsActive ? <Volume2 size={18} /> : <VolumeX size={18} />}
+              {ttsActive ? <Volume2 size={16} /> : <VolumeX size={16} />}
             </button>
           </div>
         </div>
@@ -517,59 +514,60 @@ export default function Chat({ onRequestPermission }: ChatProps) {
         {/* Message Log */}
         <div style={{ flex: 1, overflowY: 'auto', padding: '30px 40px', display: 'flex', flexDirection: 'column', gap: '24px' }}>
           {activeSession?.messages.length === 0 && (
-            <div className="flex-center" style={{ height: '100%', flexDirection: 'column', textAlign: 'center', gap: '24px', padding: '40px' }}>
+            <div className="flex-center" style={{ height: '100%', flexDirection: 'column', textAlign: 'center', gap: '16px', padding: '40px' }}>
               <div style={{
-                width: '72px',
-                height: '72px',
-                borderRadius: '20px',
-                background: 'var(--accent-glow)',
+                width: '48px',
+                height: '48px',
+                borderRadius: '8px',
+                background: 'var(--btn-hover)',
+                border: '1px solid var(--border-color)',
                 color: 'var(--accent)',
                 display: 'flex',
                 alignItems: 'center',
-                justifyContent: 'center',
-                boxShadow: '0 10px 30px var(--accent-glow)',
-                animation: 'float 4s ease-in-out infinite'
+                justifyContent: 'center'
               }}>
-                <Sparkles size={36} />
+                <Sparkles size={20} />
               </div>
               <div>
-                <h3 className="font-title" style={{ fontSize: '24px', color: '#fff' }}>Initialize Command Thread</h3>
-                <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '8px', maxWidth: '380px', lineHeight: '1.5' }}>
-                  Luna can run system diagnostics, create logs, read directories, and organize workspace files.
+                <h3 className="font-title" style={{ fontSize: '18px', color: '#fff', fontWeight: 600 }}>Command Workspace</h3>
+                <p style={{ fontSize: '12px', color: 'var(--text-muted)', marginTop: '6px', maxWidth: '340px', lineHeight: '1.4' }}>
+                  Luna acts as a quiet local thread on your OS, capable of note keeping and workspace automation.
                 </p>
               </div>
 
               {/* Suggestions Grid */}
-              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '14px', width: '100%', maxWidth: '560px', marginTop: '20px' }}>
+              <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, 1fr)', gap: '10px', width: '100%', maxWidth: '480px', marginTop: '12px' }}>
                 {quickActions.map((a, idx) => (
                   <button
                     key={idx}
                     onClick={() => handleSendMessage(a.query)}
-                    className="glass-card"
                     style={{
                       textAlign: 'left',
                       cursor: 'pointer',
-                      background: 'rgba(255,255,255,0.01)',
+                      background: 'var(--input-bg)',
                       color: 'var(--text-muted)',
                       fontSize: '12px',
-                      padding: '16px 20px',
+                      padding: '12px 16px',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       gap: '12px',
-                      outline: 'none'
+                      borderRadius: '4px',
+                      border: '1px solid var(--border-color)',
+                      outline: 'none',
+                      transition: 'all 0.15s ease'
                     }}
                     onMouseEnter={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--accent)';
+                      e.currentTarget.style.borderColor = 'var(--text-muted)';
                       e.currentTarget.style.color = '#fff';
                     }}
                     onMouseLeave={(e) => {
-                      e.currentTarget.style.borderColor = 'var(--glass-border)';
+                      e.currentTarget.style.borderColor = 'var(--border-color)';
                       e.currentTarget.style.color = 'var(--text-muted)';
                     }}
                   >
                     <span>{a.text}</span>
-                    <ArrowRight size={14} style={{ color: 'var(--accent)', opacity: 0.8 }} />
+                    <ArrowRight size={13} style={{ color: 'var(--text-muted)' }} />
                   </button>
                 ))}
               </div>
@@ -592,20 +590,18 @@ export default function Chat({ onRequestPermission }: ChatProps) {
                 {/* Assistant Avatar on Left */}
                 {!isUser && (
                   <div style={{
-                    width: '36px',
-                    height: '36px',
+                    width: '32px',
+                    height: '32px',
                     borderRadius: '50%',
-                    background: 'linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%)',
-                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    background: 'var(--btn-hover)',
+                    border: '1px solid var(--border-color)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#fff',
-                    fontWeight: 700,
-                    fontSize: '14px',
-                    boxShadow: '0 4px 12px var(--accent-glow)',
-                    flexShrink: 0,
-                    fontFamily: 'Outfit'
+                    color: 'var(--text-main)',
+                    fontWeight: 600,
+                    fontSize: '13px',
+                    flexShrink: 0
                   }}>
                     {aiInitial}
                   </div>
@@ -614,14 +610,14 @@ export default function Chat({ onRequestPermission }: ChatProps) {
                 <div style={{
                   display: 'flex',
                   flexDirection: 'column',
-                  gap: '8px',
+                  gap: '6px',
                   maxWidth: '70%'
                 }}>
                   <div
                     className={isUser ? 'chat-bubble-user' : 'chat-bubble-assistant'}
                     style={{
-                      padding: '14px 20px',
-                      fontSize: '14px',
+                      padding: isUser ? '10px 14px' : '0px 0px 8px 0px',
+                      fontSize: '13px',
                       lineHeight: '1.6',
                       wordBreak: 'break-word',
                       whiteSpace: 'pre-wrap'
@@ -631,23 +627,23 @@ export default function Chat({ onRequestPermission }: ChatProps) {
 
                     {/* Attachments inside bubble */}
                     {m.attachments && m.attachments.length > 0 && (
-                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '10px' }}>
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px', marginTop: '8px', borderTop: '1px solid var(--border-color)', paddingTop: '8px' }}>
                         {m.attachments.map((file, idx) => (
                           <div
                             key={idx}
                             style={{
-                              background: 'rgba(0,0,0,0.2)',
-                              padding: '6px 12px',
-                              borderRadius: '8px',
+                              background: 'var(--btn-hover)',
+                              padding: '4px 8px',
+                              borderRadius: '4px',
                               display: 'flex',
                               alignItems: 'center',
-                              gap: '8px',
+                              gap: '6px',
                               fontSize: '11px',
                               color: '#fff',
-                              border: '1px solid rgba(255,255,255,0.05)'
+                              border: '1px solid var(--border-color)'
                             }}
                           >
-                            <FileText size={13} style={{ color: 'var(--accent)' }} />
+                            <FileText size={12} style={{ color: 'var(--accent)' }} />
                             <span>{file.name}</span>
                           </div>
                         ))}
@@ -659,53 +655,38 @@ export default function Chat({ onRequestPermission }: ChatProps) {
                   {m.actions && m.actions.map((act, aIdx) => (
                     <div
                       key={aIdx}
-                      className="glass-container"
                       style={{
-                        padding: '16px 20px',
-                        borderRadius: '12px',
-                        borderLeft: `3px solid ${
-                          act.status === 'success' ? 'var(--success)' : 
-                          act.status === 'denied' ? 'var(--warning)' : 
-                          act.status === 'failed' ? 'var(--danger)' : 
-                          'var(--accent)'
-                        }`,
-                        background: 'rgba(255,255,255,0.015)',
+                        padding: '14px 16px',
+                        borderRadius: '4px',
+                        border: '1px solid var(--border-color)',
+                        background: 'var(--input-bg)',
                         display: 'flex',
                         flexDirection: 'column',
-                        gap: '10px',
-                        fontSize: '13px',
-                        marginTop: '4px',
-                        boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
+                        gap: '8px',
+                        fontSize: '12px',
+                        marginTop: '4px'
                       }}
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, color: '#fff' }}>
-                          <FolderOpen size={14} style={{ color: 'var(--accent)' }} />
-                          <span style={{ fontFamily: 'Outfit', letterSpacing: '0.5px' }}>{act.type.replace('_', ' ').toUpperCase()}</span>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '6px', fontWeight: 600, color: '#fff' }}>
+                          <FolderOpen size={13} style={{ color: 'var(--text-muted)' }} />
+                          <span>{act.type.replace('_', ' ').toUpperCase()}</span>
                         </div>
                         <span style={{
                           fontSize: '9px',
-                          padding: '2px 8px',
-                          borderRadius: '4px',
-                          fontWeight: 700,
+                          padding: '1px 5px',
+                          borderRadius: '2px',
+                          fontWeight: 600,
                           textTransform: 'uppercase',
-                          background: 
-                            act.status === 'success' ? 'rgba(16,185,129,0.12)' : 
-                            act.status === 'denied' ? 'rgba(245,158,11,0.12)' : 
-                            act.status === 'failed' ? 'rgba(239,68,68,0.12)' : 
-                            'rgba(99,102,241,0.12)',
-                          color: 
-                            act.status === 'success' ? 'var(--success)' : 
-                            act.status === 'denied' ? 'var(--warning)' : 
-                            act.status === 'failed' ? 'var(--danger)' : 
-                            'var(--accent)'
+                          background: 'var(--border-color)',
+                          color: 'var(--text-muted)'
                         }}>
                           {act.status}
                         </span>
                       </div>
 
                       {act.params && (
-                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', background: 'rgba(0,0,0,0.2)', padding: '8px 12px', borderRadius: '6px', fontFamily: 'monospace', border: '1px solid var(--glass-border)' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', background: 'var(--bg-main)', padding: '6px 10px', borderRadius: '4px', fontFamily: 'monospace', border: '1px solid var(--border-color)' }}>
                           {JSON.stringify(act.params)}
                         </div>
                       )}
@@ -715,18 +696,19 @@ export default function Chat({ onRequestPermission }: ChatProps) {
                           onClick={() => handleActionsExecution(activeSessionId, m.id, m.actions!)}
                           className="btn-accent"
                           style={{
-                            padding: '6px 12px',
+                            padding: '4px 10px',
                             fontSize: '11px',
                             alignSelf: 'flex-start',
-                            marginTop: '4px'
+                            marginTop: '2px',
+                            borderRadius: '4px'
                           }}
                         >
-                          Authorize Action <Play size={10} />
+                          Authorize Action
                         </button>
                       )}
 
                       {act.message && (
-                        <div style={{ fontSize: '12px', color: '#fff', borderTop: '1px solid var(--glass-border)', paddingTop: '8px', whiteSpace: 'pre-wrap', lineHeight: '1.4' }}>
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', borderTop: '1px solid var(--border-color)', paddingTop: '6px', whiteSpace: 'pre-wrap', lineHeight: '1.4' }}>
                           {act.message}
                         </div>
                       )}
@@ -737,19 +719,18 @@ export default function Chat({ onRequestPermission }: ChatProps) {
                 {/* User Avatar on Right */}
                 {isUser && (
                   <div style={{
-                    width: '36px',
-                    height: '36px',
+                    width: '32px',
+                    height: '32px',
                     borderRadius: '50%',
-                    background: 'rgba(255, 255, 255, 0.05)',
-                    border: '1px solid var(--glass-border)',
+                    background: 'var(--btn-hover)',
+                    border: '1px solid var(--border-color)',
                     display: 'flex',
                     alignItems: 'center',
                     justifyContent: 'center',
-                    color: '#fff',
-                    fontWeight: 700,
-                    fontSize: '14px',
-                    flexShrink: 0,
-                    fontFamily: 'Outfit'
+                    color: 'var(--text-main)',
+                    fontWeight: 600,
+                    fontSize: '13px',
+                    flexShrink: 0
                   }}>
                     {userInitial}
                   </div>
@@ -761,25 +742,23 @@ export default function Chat({ onRequestPermission }: ChatProps) {
           {isStreaming && streamingText && (
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', width: '100%' }}>
               <div style={{
-                width: '36px',
-                height: '36px',
+                width: '32px',
+                height: '32px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                background: 'var(--btn-hover)',
+                border: '1px solid var(--border-color)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#fff',
-                fontWeight: 700,
-                fontSize: '14px',
-                boxShadow: '0 4px 12px var(--accent-glow)',
-                flexShrink: 0,
-                fontFamily: 'Outfit'
+                color: 'var(--text-main)',
+                fontWeight: 600,
+                fontSize: '13px',
+                flexShrink: 0
               }}>
                 {aiInitial}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '70%' }}>
-                <div className="chat-bubble-assistant" style={{ padding: '14px 20px', fontSize: '14px', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>
+                <div className="chat-bubble-assistant" style={{ padding: '0px 0px 8px 0px', fontSize: '13px', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>
                   {streamingText}
                 </div>
               </div>
@@ -789,20 +768,18 @@ export default function Chat({ onRequestPermission }: ChatProps) {
           {isStreaming && !streamingText && (
             <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', width: '100%' }}>
               <div style={{
-                width: '36px',
-                height: '36px',
+                width: '32px',
+                height: '32px',
                 borderRadius: '50%',
-                background: 'linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%)',
-                border: '1px solid rgba(255, 255, 255, 0.1)',
+                background: 'var(--btn-hover)',
+                border: '1px solid var(--border-color)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#fff',
-                fontWeight: 700,
-                fontSize: '14px',
-                boxShadow: '0 4px 12px var(--accent-glow)',
-                flexShrink: 0,
-                fontFamily: 'Outfit'
+                color: 'var(--text-main)',
+                fontWeight: 600,
+                fontSize: '13px',
+                flexShrink: 0
               }}>
                 {aiInitial}
               </div>
@@ -819,21 +796,51 @@ export default function Chat({ onRequestPermission }: ChatProps) {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Input Bar */}
+        {/* Flat Input Bar */}
         <div style={{
-          padding: '24px 40px',
-          borderTop: '1px solid var(--glass-border)',
-          background: 'rgba(0,0,0,0.1)'
+          padding: '20px 40px',
+          borderTop: '1px solid var(--border-color)',
+          background: 'var(--bg-main)'
         }}>
+          {attachments.length > 0 && (
+            <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '10px' }}>
+              {attachments.map((file, idx) => (
+                <div
+                  key={idx}
+                  style={{
+                    background: 'var(--btn-hover)',
+                    border: '1px solid var(--border-color)',
+                    padding: '3px 8px',
+                    borderRadius: '4px',
+                    display: 'flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                    fontSize: '11px',
+                    color: '#fff'
+                  }}
+                >
+                  <FileText size={11} />
+                  <span>{file.name}</span>
+                  <button
+                    onClick={() => setAttachments(attachments.filter((_, i) => i !== idx))}
+                    style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex' }}
+                  >
+                    <X size={11} />
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+
           <div style={{
             display: 'flex',
-            gap: '12px',
+            gap: '10px',
             alignItems: 'center',
-            background: 'rgba(0,0,0,0.22)',
-            border: '1px solid var(--glass-border)',
-            borderRadius: '24px',
-            padding: '6px 8px 6px 16px',
-            boxShadow: 'inset 0 2px 4px rgba(0, 0, 0, 0.25)'
+            background: 'var(--input-bg)',
+            border: '1px solid var(--border-color)',
+            borderRadius: '4px',
+            padding: '8px 12px',
+            boxShadow: 'none'
           }}>
             <button
               onClick={handleAttachFile}
@@ -846,17 +853,17 @@ export default function Chat({ onRequestPermission }: ChatProps) {
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                transition: 'color 0.2s'
+                transition: 'color 0.15s'
               }}
               onMouseEnter={(e) => e.currentTarget.style.color = '#fff'}
               onMouseLeave={(e) => e.currentTarget.style.color = 'var(--text-muted)'}
             >
-              <Paperclip size={18} />
+              <Paperclip size={16} />
             </button>
 
             <input
               type="text"
-              placeholder={isListening ? "Listening... Speak naturally" : "Ask Luna to automate something..."}
+              placeholder={isListening ? "Listening... Speak naturally" : "Send a message..."}
               value={inputText}
               onChange={(e) => setInputText(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && handleSendMessage()}
@@ -867,7 +874,7 @@ export default function Chat({ onRequestPermission }: ChatProps) {
                 color: '#fff',
                 outline: 'none',
                 fontFamily: 'inherit',
-                fontSize: '14px'
+                fontSize: '13px'
               }}
               disabled={isListening}
             />
@@ -875,23 +882,22 @@ export default function Chat({ onRequestPermission }: ChatProps) {
             {speechSupported && (
               <button
                 onClick={handleSpeech}
-                title={isListening ? "Stop listening" : "Talk to Luna"}
+                title={isListening ? "Stop listening" : "Talk"}
                 style={{
                   background: isListening ? 'var(--accent)' : 'transparent',
                   border: 'none',
                   color: isListening ? '#fff' : 'var(--text-muted)',
                   cursor: 'pointer',
-                  width: '32px',
-                  height: '32px',
-                  borderRadius: '50%',
+                  width: '28px',
+                  height: '28px',
+                  borderRadius: '4px',
                   display: 'flex',
                   alignItems: 'center',
                   justifyContent: 'center',
-                  transition: 'all 0.2s',
-                  boxShadow: isListening ? '0 0 10px var(--accent-glow)' : 'none'
+                  transition: 'all 0.15s ease'
                 }}
               >
-                {isListening ? <Mic size={16} /> : <MicOff size={16} />}
+                {isListening ? <Mic size={14} /> : <MicOff size={14} />}
               </button>
             )}
 
@@ -899,28 +905,26 @@ export default function Chat({ onRequestPermission }: ChatProps) {
               onClick={() => handleSendMessage()}
               className="btn-accent"
               style={{
-                height: '34px',
-                width: '34px',
+                height: '28px',
+                width: '28px',
                 padding: 0,
-                borderRadius: '50%',
-                justifyContent: 'center',
-                boxShadow: 'none'
+                borderRadius: '4px',
+                justifyContent: 'center'
               }}
             >
-              <Send size={14} />
+              <Send size={12} />
             </button>
           </div>
           
           {isListening && (
-            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '12px', justifyContent: 'center' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginTop: '10px', justifyContent: 'center' }}>
               <div className="waveform-container">
-                <div className="waveform-bar"></div>
-                <div className="waveform-bar"></div>
-                <div className="waveform-bar"></div>
-                <div className="waveform-bar"></div>
-                <div className="waveform-bar"></div>
+                <div className="waveform-bar" style={{ height: '12px' }}></div>
+                <div className="waveform-bar" style={{ height: '8px' }}></div>
+                <div className="waveform-bar" style={{ height: '14px' }}></div>
+                <div className="waveform-bar" style={{ height: '6px' }}></div>
               </div>
-              <span style={{ fontSize: '10px', color: 'var(--text-muted)', fontWeight: 600, letterSpacing: '0.5px' }}>MICROPHONE ACTIVE</span>
+              <span style={{ fontSize: '9px', color: 'var(--text-muted)', fontWeight: 600 }}>MIC ACTIVE</span>
             </div>
           )}
         </div>

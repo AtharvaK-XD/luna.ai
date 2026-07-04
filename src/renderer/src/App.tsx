@@ -203,26 +203,26 @@ export default function App() {
       <div style={{ display: 'flex', flex: 1, overflow: 'hidden' }}>
         {/* Sidebar */}
         <aside style={{
-          width: '260px',
-          background: 'rgba(0,0,0,0.3)',
-          borderRight: '1px solid var(--glass-border)',
+          width: '240px',
+          background: 'var(--bg-sidebar)',
+          borderRight: '1px solid var(--border-color)',
           display: 'flex',
           flexDirection: 'column',
           justifyContent: 'space-between',
-          padding: '20px 12px'
+          padding: '24px 16px'
         }}>
           <div>
             {/* Header info */}
-            <div style={{ padding: '0 8px 24px 8px', borderBottom: '1px solid var(--glass-border)', marginBottom: '20px' }}>
-              <h2 style={{ fontSize: '20px', color: '#fff', display: 'flex', alignItems: 'center', gap: '10px' }}>
-                <span className="font-title" style={{ color: 'var(--accent)' }}>Luna</span>
-                <span style={{ fontSize: '10px', background: 'var(--accent-glow)', color: 'var(--accent)', padding: '2px 6px', borderRadius: '4px' }}>v1.0</span>
+            <div style={{ padding: '0 4px 20px 4px', borderBottom: '1px solid var(--border-color)', marginBottom: '20px' }}>
+              <h2 style={{ fontSize: '18px', color: '#fff', display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600 }}>
+                <span className="font-title">Luna</span>
+                <span style={{ fontSize: '9px', background: 'var(--border-color)', color: 'var(--text-muted)', padding: '1px 5px', borderRadius: '3px', fontWeight: 600 }}>1.0</span>
               </h2>
-              <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '4px' }}>Privacy-first desktop agent</p>
+              <p style={{ fontSize: '11px', color: 'var(--text-muted)', marginTop: '2px' }}>Privacy-first desktop agent</p>
             </div>
 
             {/* Navigation links */}
-            <nav style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
+            <nav style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
               {navItems.map((item) => {
                 const Icon = item.icon;
                 const isActive = activeTab === item.id;
@@ -233,23 +233,22 @@ export default function App() {
                     style={{
                       display: 'flex',
                       alignItems: 'center',
-                      gap: '12px',
-                      padding: '12px 16px',
-                      borderRadius: '10px',
+                      gap: '10px',
+                      padding: '10px 12px',
+                      borderRadius: '4px',
                       border: 'none',
-                      background: isActive ? 'var(--accent-glow)' : 'transparent',
+                      background: isActive ? 'var(--btn-hover)' : 'transparent',
                       color: isActive ? '#fff' : 'var(--text-muted)',
                       cursor: 'pointer',
                       textAlign: 'left',
                       width: '100%',
                       fontFamily: 'inherit',
-                      fontSize: '14px',
+                      fontSize: '13px',
                       fontWeight: isActive ? 600 : 500,
-                      transition: 'all 0.2s ease',
-                      borderLeft: isActive ? '3px solid var(--accent)' : '3px solid transparent'
+                      transition: 'background 0.15s ease'
                     }}
                   >
-                    <Icon size={18} style={{ color: isActive ? 'var(--accent)' : 'inherit' }} />
+                    <Icon size={16} style={{ color: isActive ? 'var(--accent)' : 'inherit' }} />
                     {item.label}
                   </button>
                 );
@@ -259,7 +258,7 @@ export default function App() {
 
           {/* User profile footer in sidebar */}
           <div style={{ 
-            borderTop: '1px solid var(--glass-border)', 
+            borderTop: '1px solid var(--border-color)', 
             paddingTop: '16px',
             display: 'flex',
             alignItems: 'center',
@@ -267,24 +266,24 @@ export default function App() {
           }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
               <div style={{
-                width: '36px',
-                height: '36px',
+                width: '32px',
+                height: '32px',
                 borderRadius: '50%',
-                background: 'var(--accent-glow)',
-                border: '1px solid var(--accent)',
+                background: 'var(--btn-hover)',
+                border: '1px solid var(--border-color)',
                 color: '#fff',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
                 fontWeight: 600,
-                fontSize: '14px'
+                fontSize: '13px'
               }}>
                 {db.settings.userName.charAt(0).toUpperCase()}
               </div>
               <div style={{ display: 'flex', flexDirection: 'column' }}>
                 <span style={{ fontSize: '13px', fontWeight: 600, color: '#fff' }}>{db.settings.userName}</span>
                 <span style={{ fontSize: '10px', color: 'var(--text-muted)', display: 'flex', alignItems: 'center', gap: '4px' }}>
-                  <span style={{ width: '6px', height: '6px', borderRadius: '50%', background: db.settings.aiModel === 'simulated' ? '#f59e0b' : '#10b981' }}></span>
+                  <span style={{ width: '5px', height: '5px', borderRadius: '50%', background: db.settings.aiModel === 'simulated' ? '#f59e0b' : '#10b981' }}></span>
                   {db.settings.aiModel === 'simulated' ? 'offline agent' : `${db.settings.aiModel}`}
                 </span>
               </div>
