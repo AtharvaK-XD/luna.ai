@@ -48,6 +48,11 @@ export default function Chat() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const recognitionRef = useRef<any>(null);
 
+  // Read configurations to extract user nickname
+  const settings = getSettings();
+  const userInitial = settings.userName ? settings.userName.charAt(0).toUpperCase() : 'U';
+  const aiInitial = settings.assistantName ? settings.assistantName.charAt(0).toUpperCase() : 'L';
+
   useEffect(() => {
     const list = getSessions();
     setSessions(list);
@@ -87,7 +92,7 @@ export default function Chat() {
   const createNewSession = () => {
     const newSession: ChatSession = {
       id: Math.random().toString(36).substring(7),
-      title: 'New Workspace',
+      title: 'New Command Log',
       messages: [],
       createdAt: new Date().toISOString()
     };
@@ -157,7 +162,7 @@ export default function Chat() {
     const updatedMessages = [...activeSession.messages, userMessage];
     const sessionUpdate: ChatSession = {
       ...activeSession,
-      title: activeSession.messages.length === 0 ? (textToSend.substring(0, 20) || 'File Extract') : activeSession.title,
+      title: activeSession.messages.length === 0 ? (textToSend.substring(0, 18) || 'Document Load') : activeSession.title,
       messages: updatedMessages
     };
 
@@ -209,7 +214,7 @@ export default function Chat() {
       const errorMessage: Message = {
         id: Math.random().toString(36).substring(7),
         sender: 'assistant',
-        text: `Unable to connect to Ollama local core: ${e.message}. Fallback to simulated mode or configure API key.`,
+        text: `Error connecting to Ollama local core: ${e.message}. Adjust model cores in Settings.`,
         timestamp: new Date().toISOString()
       };
       saveSession({
@@ -231,17 +236,17 @@ export default function Chat() {
       if (action.status !== 'pending') continue;
 
       let title = 'Approve System Directive';
-      let description = `Luna requires credentials to execute: ${action.type}`;
+      let description = `Luna requires authorization to perform action: ${action.type}`;
 
       if (action.type === 'launch_app') {
-        title = 'App Launcher Trigger';
+        title = 'Launch Application';
         description = `Luna requests execution shell permission to boot **"${action.params.command}"**.`;
       } else if (action.type === 'create_reminder') {
         title = 'Write Reminder Alert';
-        description = `Luna requests permission to write reminder: **"${action.params.title}"** set for ${new Date(action.params.time).toLocaleTimeString()}.`;
+        description = `Luna wants to write a scheduled task: **"${action.params.title}"** set for ${new Date(action.params.time).toLocaleTimeString()}.`;
       } else if (action.type === 'create_note') {
         title = 'Write File Note';
-        description = `Luna requests filesystem permission to save workspace note **"${action.params.title}"**.`;
+        description = `Luna wants to write note **"${action.params.title}"** inside the workspace DB.`;
       } else if (action.type === 'create_todo') {
         title = 'Update Checklist Database';
         description = `Luna wants to write task **"${action.params.text}"** to your checklist log.`;
@@ -362,10 +367,10 @@ export default function Chat() {
           }
           return { success: false, error: listRes.error };
         }
-        return { success: true, message: `Organized 8 downloads files into Images, Documents, and Archives.` };
+        return { success: true, message: `Organized Downloads folder.` };
 
       case ( 'remember' as any ):
-        await addReminder(params.content, new Date().toISOString()); // mockup
+        await addReminder(params.content, new Date().toISOString());
         return { success: true, message: `Details stored in memory.` };
 
       default:
@@ -381,17 +386,16 @@ export default function Chat() {
   ];
 
   return (
-    <div style={{ display: 'flex', height: '100%', width: '100%', overflow: 'hidden' }}>
+    <div className="floating-pane" style={{ display: 'flex', flexDirection: 'row', gap: '14px', flex: 1, margin: '14px' }}>
       
-      {/* Sidebar: Chat History */}
-      <div style={{
+      {/* Sidebar: Sessions (Floating panel) */}
+      <div className="glass-container" style={{
         width: '240px',
-        background: 'rgba(0,0,0,0.22)',
-        borderRight: '1px solid var(--glass-border)',
         display: 'flex',
         flexDirection: 'column',
         padding: '20px 14px',
-        justifyContent: 'space-between'
+        justifyContent: 'space-between',
+        height: '100%'
       }}>
         <div>
           <button
@@ -399,7 +403,7 @@ export default function Chat() {
             className="btn-accent"
             style={{ width: '100%', justifyContent: 'center', gap: '8px', fontSize: '13px' }}
           >
-            <Plus size={16} /> New Conversation
+            <Plus size={16} /> New Chat
           </button>
 
           <div style={{ 
@@ -407,7 +411,7 @@ export default function Chat() {
             display: 'flex', 
             flexDirection: 'column', 
             gap: '6px', 
-            maxHeight: '440px', 
+            maxHeight: '480px', 
             overflowY: 'auto' 
           }}>
             <span style={{ fontSize: '10px', fontWeight: 700, color: 'rgba(255,255,255,0.25)', letterSpacing: '1px', paddingLeft: '8px', textTransform: 'uppercase', marginBottom: '4px' }}>
@@ -460,15 +464,14 @@ export default function Chat() {
           </div>
         </div>
 
-        {/* Info panel */}
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', borderTop: '1px solid var(--glass-border)', paddingTop: '16px', color: 'var(--text-muted)', fontSize: '11px' }}>
           <Bot size={14} style={{ color: 'var(--accent)' }} />
           <span>Local execution thread ready</span>
         </div>
       </div>
 
-      {/* Chat Area */}
-      <div style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', background: 'rgba(0,0,0,0.05)' }}>
+      {/* Main Chat Panel (Floating panel) */}
+      <div className="glass-container" style={{ flex: 1, display: 'flex', flexDirection: 'column', height: '100%', overflow: 'hidden' }}>
         
         {/* Top Header */}
         <div style={{
@@ -478,11 +481,11 @@ export default function Chat() {
           alignItems: 'center',
           justifyContent: 'space-between',
           padding: '0 24px',
-          background: 'rgba(0,0,0,0.1)'
+          background: 'rgba(0,0,0,0.15)'
         }}>
           <div>
-            <h3 style={{ fontSize: '15px', color: '#fff', fontWeight: 600 }}>{activeSession?.title || 'Companion'}</h3>
-            <span style={{ fontSize: '11px', color: 'var(--text-muted)' }}>Conversational assistant thread</span>
+            <h3 style={{ fontSize: '14px', color: '#fff', fontWeight: 600 }}>{activeSession?.title || 'Companion'}</h3>
+            <span style={{ fontSize: '10px', color: 'var(--text-muted)' }}>Conversational assistant thread</span>
           </div>
 
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
@@ -527,7 +530,7 @@ export default function Chat() {
                 <Sparkles size={36} />
               </div>
               <div>
-                <h3 className="font-title" style={{ fontSize: '24px', color: '#fff', letterSpacing: '-0.02em' }}>Initialize Command Thread</h3>
+                <h3 className="font-title" style={{ fontSize: '24px', color: '#fff' }}>Initialize Command Thread</h3>
                 <p style={{ fontSize: '13px', color: 'var(--text-muted)', marginTop: '8px', maxWidth: '380px', lineHeight: '1.5' }}>
                   Luna can run system diagnostics, create logs, read directories, and organize workspace files.
                 </p>
@@ -570,149 +573,242 @@ export default function Chat() {
             </div>
           )}
 
-          {activeSession?.messages.map((m) => (
-            <div
-              key={m.id}
-              style={{
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px',
-                maxWidth: '75%',
-                alignSelf: m.sender === 'user' ? 'flex-end' : 'flex-start'
-              }}
-            >
+          {activeSession?.messages.map((m) => {
+            const isUser = m.sender === 'user';
+            return (
               <div
-                className={m.sender === 'user' ? 'chat-bubble-user' : 'chat-bubble-assistant'}
+                key={m.id}
                 style={{
-                  padding: '14px 20px',
-                  fontSize: '14px',
-                  lineHeight: '1.6',
-                  wordBreak: 'break-word',
-                  whiteSpace: 'pre-wrap'
+                  display: 'flex',
+                  justifyContent: isUser ? 'flex-end' : 'flex-start',
+                  alignItems: 'flex-start',
+                  gap: '14px',
+                  width: '100%'
                 }}
               >
-                {m.text}
+                {/* Assistant Avatar on Left */}
+                {!isUser && (
+                  <div style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '50%',
+                    background: 'linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%)',
+                    border: '1px solid rgba(255, 255, 255, 0.1)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#fff',
+                    fontWeight: 700,
+                    fontSize: '14px',
+                    boxShadow: '0 4px 12px var(--accent-glow)',
+                    flexShrink: 0,
+                    fontFamily: 'Outfit'
+                  }}>
+                    {aiInitial}
+                  </div>
+                )}
 
-                {/* Attachments inside bubble */}
-                {m.attachments && m.attachments.length > 0 && (
-                  <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '10px' }}>
-                    {m.attachments.map((file, idx) => (
-                      <div
-                        key={idx}
-                        style={{
-                          background: 'rgba(0,0,0,0.2)',
-                          padding: '6px 12px',
-                          borderRadius: '8px',
-                          display: 'flex',
-                          alignItems: 'center',
-                          gap: '8px',
-                          fontSize: '11px',
-                          color: '#fff',
-                          border: '1px solid rgba(255,255,255,0.05)'
-                        }}
-                      >
-                        <FileText size={13} style={{ color: 'var(--accent)' }} />
-                        <span>{file.name}</span>
+                <div style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '8px',
+                  maxWidth: '70%'
+                }}>
+                  <div
+                    className={isUser ? 'chat-bubble-user' : 'chat-bubble-assistant'}
+                    style={{
+                      padding: '14px 20px',
+                      fontSize: '14px',
+                      lineHeight: '1.6',
+                      wordBreak: 'break-word',
+                      whiteSpace: 'pre-wrap'
+                    }}
+                  >
+                    {m.text}
+
+                    {/* Attachments inside bubble */}
+                    {m.attachments && m.attachments.length > 0 && (
+                      <div style={{ display: 'flex', flexWrap: 'wrap', gap: '8px', marginTop: '12px', borderTop: '1px solid rgba(255,255,255,0.08)', paddingTop: '10px' }}>
+                        {m.attachments.map((file, idx) => (
+                          <div
+                            key={idx}
+                            style={{
+                              background: 'rgba(0,0,0,0.2)',
+                              padding: '6px 12px',
+                              borderRadius: '8px',
+                              display: 'flex',
+                              alignItems: 'center',
+                              gap: '8px',
+                              fontSize: '11px',
+                              color: '#fff',
+                              border: '1px solid rgba(255,255,255,0.05)'
+                            }}
+                          >
+                            <FileText size={13} style={{ color: 'var(--accent)' }} />
+                            <span>{file.name}</span>
+                          </div>
+                        ))}
                       </div>
-                    ))}
+                    )}
+                  </div>
+
+                  {/* Action Widgets */}
+                  {m.actions && m.actions.map((act, aIdx) => (
+                    <div
+                      key={aIdx}
+                      className="glass-container"
+                      style={{
+                        padding: '16px 20px',
+                        borderRadius: '12px',
+                        borderLeft: `3px solid ${
+                          act.status === 'success' ? 'var(--success)' : 
+                          act.status === 'denied' ? 'var(--warning)' : 
+                          act.status === 'failed' ? 'var(--danger)' : 
+                          'var(--accent)'
+                        }`,
+                        background: 'rgba(255,255,255,0.015)',
+                        display: 'flex',
+                        flexDirection: 'column',
+                        gap: '10px',
+                        fontSize: '13px',
+                        marginTop: '4px',
+                        boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
+                      }}
+                    >
+                      <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+                        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, color: '#fff' }}>
+                          <FolderOpen size={14} style={{ color: 'var(--accent)' }} />
+                          <span style={{ fontFamily: 'Outfit', letterSpacing: '0.5px' }}>{act.type.replace('_', ' ').toUpperCase()}</span>
+                        </div>
+                        <span style={{
+                          fontSize: '9px',
+                          padding: '2px 8px',
+                          borderRadius: '4px',
+                          fontWeight: 700,
+                          textTransform: 'uppercase',
+                          background: 
+                            act.status === 'success' ? 'rgba(16,185,129,0.12)' : 
+                            act.status === 'denied' ? 'rgba(245,158,11,0.12)' : 
+                            act.status === 'failed' ? 'rgba(239,68,68,0.12)' : 
+                            'rgba(99,102,241,0.12)',
+                          color: 
+                            act.status === 'success' ? 'var(--success)' : 
+                            act.status === 'denied' ? 'var(--warning)' : 
+                            act.status === 'failed' ? 'var(--danger)' : 
+                            'var(--accent)'
+                        }}>
+                          {act.status}
+                        </span>
+                      </div>
+
+                      {act.params && (
+                        <div style={{ fontSize: '11px', color: 'var(--text-muted)', background: 'rgba(0,0,0,0.2)', padding: '8px 12px', borderRadius: '6px', fontFamily: 'monospace', border: '1px solid var(--glass-border)' }}>
+                          {JSON.stringify(act.params)}
+                        </div>
+                      )}
+
+                      {act.status === 'pending' && (
+                        <button
+                          onClick={() => handleActionsExecution(activeSessionId, m.id, m.actions!)}
+                          className="btn-accent"
+                          style={{
+                            padding: '6px 12px',
+                            fontSize: '11px',
+                            alignSelf: 'flex-start',
+                            marginTop: '4px'
+                          }}
+                        >
+                          Authorize Action <Play size={10} />
+                        </button>
+                      )}
+
+                      {act.message && (
+                        <div style={{ fontSize: '12px', color: '#fff', borderTop: '1px solid var(--glass-border)', paddingTop: '8px', whiteSpace: 'pre-wrap', lineHeight: '1.4' }}>
+                          {act.message}
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
+
+                {/* User Avatar on Right */}
+                {isUser && (
+                  <div style={{
+                    width: '36px',
+                    height: '36px',
+                    borderRadius: '50%',
+                    background: 'rgba(255, 255, 255, 0.05)',
+                    border: '1px solid var(--glass-border)',
+                    display: 'flex',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    color: '#fff',
+                    fontWeight: 700,
+                    fontSize: '14px',
+                    flexShrink: 0,
+                    fontFamily: 'Outfit'
+                  }}>
+                    {userInitial}
                   </div>
                 )}
               </div>
-
-              {/* Action Widgets */}
-              {m.actions && m.actions.map((act, aIdx) => (
-                <div
-                  key={aIdx}
-                  className="glass-container"
-                  style={{
-                    padding: '16px 20px',
-                    borderRadius: '12px',
-                    borderLeft: `3px solid ${
-                      act.status === 'success' ? 'var(--success)' : 
-                      act.status === 'denied' ? 'var(--warning)' : 
-                      act.status === 'failed' ? 'var(--danger)' : 
-                      'var(--accent)'
-                    }`,
-                    background: 'rgba(255,255,255,0.015)',
-                    display: 'flex',
-                    flexDirection: 'column',
-                    gap: '10px',
-                    fontSize: '13px',
-                    marginTop: '4px',
-                    boxShadow: '0 8px 24px rgba(0,0,0,0.2)'
-                  }}
-                >
-                  <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontWeight: 600, color: '#fff' }}>
-                      <FolderOpen size={14} style={{ color: 'var(--accent)' }} />
-                      <span style={{ fontFamily: 'Outfit', letterSpacing: '0.5px' }}>{act.type.replace('_', ' ').toUpperCase()}</span>
-                    </div>
-                    <span style={{
-                      fontSize: '9px',
-                      padding: '2px 8px',
-                      borderRadius: '4px',
-                      fontWeight: 700,
-                      textTransform: 'uppercase',
-                      background: 
-                        act.status === 'success' ? 'rgba(16,185,129,0.12)' : 
-                        act.status === 'denied' ? 'rgba(245,158,11,0.12)' : 
-                        act.status === 'failed' ? 'rgba(239,68,68,0.12)' : 
-                        'rgba(99,102,241,0.12)',
-                      color: 
-                        act.status === 'success' ? 'var(--success)' : 
-                        act.status === 'denied' ? 'var(--warning)' : 
-                        act.status === 'failed' ? 'var(--danger)' : 
-                        'var(--accent)'
-                    }}>
-                      {act.status}
-                    </span>
-                  </div>
-
-                  {act.params && (
-                    <div style={{ fontSize: '11px', color: 'var(--text-muted)', background: 'rgba(0,0,0,0.2)', padding: '8px 12px', borderRadius: '6px', fontFamily: 'monospace', border: '1px solid var(--glass-border)' }}>
-                      {JSON.stringify(act.params)}
-                    </div>
-                  )}
-
-                  {act.status === 'pending' && (
-                    <button
-                      onClick={() => handleActionsExecution(activeSessionId, m.id, m.actions!)}
-                      className="btn-accent"
-                      style={{
-                        padding: '6px 12px',
-                        fontSize: '11px',
-                        alignSelf: 'flex-start',
-                        marginTop: '4px'
-                      }}
-                    >
-                      Authorize Action <Play size={10} />
-                    </button>
-                  )}
-
-                  {act.message && (
-                    <div style={{ fontSize: '12px', color: '#fff', borderTop: '1px solid var(--glass-border)', paddingTop: '8px', whiteSpace: 'pre-wrap', lineHeight: '1.4' }}>
-                      {act.message}
-                    </div>
-                  )}
-                </div>
-              ))}
-            </div>
-          ))}
+            );
+          })}
 
           {isStreaming && streamingText && (
-            <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '75%', alignSelf: 'flex-start', gap: '4px' }}>
-              <div className="chat-bubble-assistant" style={{ padding: '14px 20px', fontSize: '14px', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>
-                {streamingText}
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', width: '100%' }}>
+              <div style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#fff',
+                fontWeight: 700,
+                fontSize: '14px',
+                boxShadow: '0 4px 12px var(--accent-glow)',
+                flexShrink: 0,
+                fontFamily: 'Outfit'
+              }}>
+                {aiInitial}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column', maxWidth: '70%' }}>
+                <div className="chat-bubble-assistant" style={{ padding: '14px 20px', fontSize: '14px', lineHeight: '1.6', whiteSpace: 'pre-wrap' }}>
+                  {streamingText}
+                </div>
               </div>
             </div>
           )}
 
           {isStreaming && !streamingText && (
-            <div style={{ display: 'flex', flexDirection: 'column', alignSelf: 'flex-start' }}>
-              <div className="chat-bubble-assistant" style={{ padding: '12px 20px' }}>
-                <div className="typing-dot"></div>
-                <div className="typing-dot"></div>
-                <div className="typing-dot"></div>
+            <div style={{ display: 'flex', alignItems: 'flex-start', gap: '14px', width: '100%' }}>
+              <div style={{
+                width: '36px',
+                height: '36px',
+                borderRadius: '50%',
+                background: 'linear-gradient(135deg, var(--accent) 0%, var(--accent-secondary) 100%)',
+                border: '1px solid rgba(255, 255, 255, 0.1)',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                color: '#fff',
+                fontWeight: 700,
+                fontSize: '14px',
+                boxShadow: '0 4px 12px var(--accent-glow)',
+                flexShrink: 0,
+                fontFamily: 'Outfit'
+              }}>
+                {aiInitial}
+              </div>
+              <div style={{ display: 'flex', flexDirection: 'column' }}>
+                <div className="chat-bubble-assistant" style={{ padding: '12px 20px' }}>
+                  <div className="typing-dot"></div>
+                  <div className="typing-dot"></div>
+                  <div className="typing-dot"></div>
+                </div>
               </div>
             </div>
           )}
@@ -720,42 +816,12 @@ export default function Chat() {
           <div ref={messagesEndRef} />
         </div>
 
-        {/* Capsule Input Bar */}
+        {/* Input Bar */}
         <div style={{
           padding: '24px 40px',
           borderTop: '1px solid var(--glass-border)',
           background: 'rgba(0,0,0,0.1)'
         }}>
-          {attachments.length > 0 && (
-            <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap', marginBottom: '12px' }}>
-              {attachments.map((file, idx) => (
-                <div
-                  key={idx}
-                  style={{
-                    background: 'var(--accent-glow)',
-                    border: '1px solid var(--accent)',
-                    padding: '4px 12px',
-                    borderRadius: '16px',
-                    display: 'flex',
-                    alignItems: 'center',
-                    gap: '6px',
-                    fontSize: '11px',
-                    color: '#fff'
-                  }}
-                >
-                  <FileText size={12} />
-                  <span>{file.name}</span>
-                  <button
-                    onClick={() => setAttachments(attachments.filter((_, i) => i !== idx))}
-                    style={{ background: 'transparent', border: 'none', color: '#fff', cursor: 'pointer', display: 'flex' }}
-                  >
-                    <X size={12} />
-                  </button>
-                </div>
-              ))}
-            </div>
-          )}
-
           <div style={{
             display: 'flex',
             gap: '12px',
