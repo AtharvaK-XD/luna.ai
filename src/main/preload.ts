@@ -11,4 +11,9 @@ contextBridge.exposeInMainWorld('electronAPI', {
   shellOpenExternal: (url: string) => ipcRenderer.invoke('shell:open-external', url),
   notificationShow: (title: string, body: string) => ipcRenderer.invoke('notification:show', { title, body }),
   systemGetPaths: () => ipcRenderer.invoke('system:get-paths'),
+  
+  // Custom Window Controls
+  windowMinimize: () => ipcRenderer.invoke('window:minimize'),
+  windowMaximize: () => ipcRenderer.invoke('window:maximize'),
+  windowClose: () => ipcRenderer.invoke('window:close'),
 });

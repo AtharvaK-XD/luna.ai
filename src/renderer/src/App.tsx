@@ -112,14 +112,97 @@ export default function App() {
 
   return (
     <div className="app-container" style={{ display: 'flex', flexDirection: 'column' }}>
-      {/* Titlebar */}
-      <div className="window-titlebar" style={{ display: 'flex', justifyContent: 'space-between', paddingRight: '12px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      {/* Custom Draggable Titlebar */}
+      <div className="window-titlebar" style={{ 
+        display: 'flex', 
+        justifyContent: 'space-between', 
+        paddingRight: 0,
+        height: '32px',
+        alignItems: 'center',
+        background: 'rgba(0,0,0,0.3)',
+        borderBottom: '1px solid var(--glass-border)',
+        userSelect: 'none',
+        WebkitAppRegion: 'drag' // Enable dragging window
+      } as any}>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '8px', paddingLeft: '12px' }}>
           <div style={{ width: '8px', height: '8px', borderRadius: '50%', background: 'var(--accent)', boxShadow: '0 0 8px var(--accent)' }}></div>
-          <span>LUNA AI DESKTOP</span>
+          <span style={{ fontFamily: 'Outfit', fontWeight: 600, fontSize: '11px', letterSpacing: '0.5px' }}>LUNA AI DESKTOP ASSISTANT</span>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <span style={{ fontSize: '10px', color: 'rgba(255,255,255,0.3)' }}>LOCAL WORKSPACE READY</span>
+        
+        {/* Window controls */}
+        <div style={{ display: 'flex', height: '100%', WebkitAppRegion: 'no-drag' } as any}>
+          <button 
+            onClick={() => window.electronAPI?.windowMinimize()}
+            title="Minimize"
+            style={{
+              width: '46px',
+              height: '100%',
+              border: 'none',
+              background: 'transparent',
+              color: 'var(--text-muted)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '16px',
+              transition: 'background 0.2s',
+              outline: 'none'
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
+            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+          >
+            —
+          </button>
+          <button 
+            onClick={() => window.electronAPI?.windowMaximize()}
+            title="Maximize"
+            style={{
+              width: '46px',
+              height: '100%',
+              border: 'none',
+              background: 'transparent',
+              color: 'var(--text-muted)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '10px',
+              transition: 'background 0.2s',
+              outline: 'none'
+            }}
+            onMouseEnter={(e) => e.currentTarget.style.background = 'rgba(255,255,255,0.06)'}
+            onMouseLeave={(e) => e.currentTarget.style.background = 'transparent'}
+          >
+            ❑
+          </button>
+          <button 
+            onClick={() => window.electronAPI?.windowClose()}
+            title="Close"
+            style={{
+              width: '46px',
+              height: '100%',
+              border: 'none',
+              background: 'transparent',
+              color: 'var(--text-muted)',
+              cursor: 'pointer',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              fontSize: '12px',
+              transition: 'all 0.2s',
+              outline: 'none'
+            }}
+            onMouseEnter={(e) => {
+              e.currentTarget.style.background = '#e81123';
+              e.currentTarget.style.color = '#fff';
+            }}
+            onMouseLeave={(e) => {
+              e.currentTarget.style.background = 'transparent';
+              e.currentTarget.style.color = 'var(--text-muted)';
+            }}
+          >
+            ✕
+          </button>
         </div>
       </div>
 

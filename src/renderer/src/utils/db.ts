@@ -14,6 +14,9 @@ declare global {
       shellOpenExternal: (url: string) => Promise<{ success: boolean; error?: string }>;
       notificationShow: (title: string, body: string) => Promise<{ success: boolean; error?: string }>;
       systemGetPaths: () => Promise<{ desktop: string; documents: string; downloads: string; home: string; temp: string }>;
+      windowMinimize: () => Promise<void>;
+      windowMaximize: () => Promise<void>;
+      windowClose: () => Promise<void>;
     };
   }
 }
