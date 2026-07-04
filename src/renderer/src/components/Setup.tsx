@@ -50,17 +50,17 @@ export default function Setup({ onComplete }: SetupProps) {
   };
 
   const themes = [
-    { id: 'space', name: 'Space Indigo', color1: '#6366f1', color2: '#111322' },
-    { id: 'cyberpunk', name: 'Cyberpunk Neon', color1: '#ff007f', color2: '#0d0016' },
-    { id: 'forest', name: 'Forest Glow', color1: '#10b981', color2: '#08120d' },
-    { id: 'sunset', name: 'Sunset Gold', color1: '#f59e0b', color2: '#181005' }
+    { id: 'space', name: 'Minimal Slate', color1: '#3b82f6', color2: '#0b0c10' },
+    { id: 'cyberpunk', name: 'Chalk Graphite', color1: '#e2e8f0', color2: '#08090a' },
+    { id: 'forest', name: 'Muted Moss', color1: '#10b981', color2: '#0a0c0b' },
+    { id: 'sunset', name: 'Warm Charcoal', color1: '#f59e0b', color2: '#0e0a08' }
   ];
 
   return (
     <div className="flex-center" style={{
       height: '100vh',
-      width: '100vw',
-      background: 'linear-gradient(135deg, #090a10 0%, #121324 100%)',
+      flexDirection: 'column',
+      background: 'var(--bg-main)',
       padding: '20px'
     }}>
       <div className="glass-container" style={{
@@ -138,24 +138,23 @@ export default function Setup({ onComplete }: SetupProps) {
                     style={{
                       padding: '12px',
                       borderRadius: '8px',
-                      border: theme === t.id ? `2px solid ${t.color1}` : '1px solid var(--glass-border)',
-                      background: `linear-gradient(135deg, rgba(255,255,255,0.02) 0%, ${t.color2} 100%)`,
+                      border: theme === t.id ? `1px solid var(--accent)` : '1px solid var(--border-color)',
+                      background: 'var(--input-bg)',
                       color: '#fff',
                       cursor: 'pointer',
                       display: 'flex',
                       alignItems: 'center',
                       justifyContent: 'space-between',
                       textAlign: 'left',
-                      transition: 'all 0.2s ease'
+                      transition: 'all 0.15s ease'
                     }}
                   >
                     <span style={{ fontSize: '12px', fontWeight: 500 }}>{t.name}</span>
                     <span style={{
-                      width: '12px',
-                      height: '12px',
+                      width: '10px',
+                      height: '10px',
                       borderRadius: '50%',
-                      background: t.color1,
-                      boxShadow: `0 0 6px ${t.color1}`
+                      background: t.color1
                     }}></span>
                   </button>
                 ))}

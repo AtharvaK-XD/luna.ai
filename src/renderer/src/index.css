@@ -1,17 +1,17 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
 
-/* Minimalist & Humanistic Design Tokens (Linear/Obsidian Style) */
+/* Minimalist & Flat Single-Color Design System */
 :root {
   --bg-main: #0b0c10;
   --bg-sidebar: #07080b;
-  --border-color: #161821;
-  --accent: #6366f1;
+  --border-color: #1a1c24;
+  --accent: #3b82f6;       /* Single Solid Slate Blue Accent */
   --accent-text: #ffffff;
   --text-main: #f3f4f6;
   --text-muted: #6b7280;
   --card-bg: transparent;
-  --btn-hover: #1c1d29;
-  --input-bg: #12131a;
+  --btn-hover: #161822;
+  --input-bg: #111217;
   
   --success: #10b981;
   --danger: #ef4444;
@@ -19,45 +19,45 @@
 }
 
 [data-theme='cyberpunk'] {
-  --bg-main: #06000c;
-  --bg-sidebar: #030006;
-  --border-color: #1f082e;
-  --accent: #ff007f;
-  --accent-text: #ffffff;
-  --text-main: #fcf6ff;
-  --text-muted: #7d6b88;
+  --bg-main: #08090a;
+  --bg-sidebar: #050607;
+  --border-color: #1c1e21;
+  --accent: #e2e8f0;       /* Off-White */
+  --accent-text: #090a0f;
+  --text-main: #f1f5f9;
+  --text-muted: #64748b;
   --card-bg: transparent;
-  --btn-hover: #190526;
-  --input-bg: #0d0117;
+  --btn-hover: #1e293b;
+  --input-bg: #0f1115;
 }
 
 [data-theme='forest'] {
-  --bg-main: #060907;
-  --bg-sidebar: #030504;
-  --border-color: #121a14;
-  --accent: #10b981;
+  --bg-main: #0a0c0b;
+  --bg-sidebar: #060807;
+  --border-color: #1b201d;
+  --accent: #10b981;       /* Flat Foliage Green */
   --accent-text: #ffffff;
   --text-main: #f0fdf4;
   --text-muted: #607367;
   --card-bg: transparent;
-  --btn-hover: #0e1711;
-  --input-bg: #090e0b;
+  --btn-hover: #121c17;
+  --input-bg: #0e1210;
 }
 
 [data-theme='sunset'] {
-  --bg-main: #0a0604;
-  --bg-sidebar: #050302;
-  --border-color: #1c120d;
-  --accent: #f59e0b;
+  --bg-main: #0e0a08;
+  --bg-sidebar: #070504;
+  --border-color: #241c16;
+  --accent: #f59e0b;       /* Muted Amber */
   --accent-text: #ffffff;
   --text-main: #fffbeb;
   --text-muted: #7c685b;
   --card-bg: transparent;
-  --btn-hover: #180f0a;
-  --input-bg: #0f0a06;
+  --btn-hover: #22160f;
+  --input-bg: #140f0b;
 }
 
-/* Base Styles */
+/* Base Reset */
 * {
   box-sizing: border-box;
   margin: 0;
@@ -112,11 +112,11 @@ body {
   background: var(--bg-main);
 }
 
-/* Panels (Split look) */
+/* Panels */
 .glass-container {
   background: var(--bg-main);
   border: 1px solid var(--border-color);
-  border-radius: 6px;
+  border-radius: 4px;
   box-shadow: none;
 }
 
@@ -134,7 +134,7 @@ body {
   transform: none;
 }
 
-/* Minimal Flat Buttons */
+/* Minimal Flat Buttons (No Gradients) */
 .btn-accent {
   background: var(--accent);
   color: var(--accent-text);
@@ -214,12 +214,12 @@ body {
   border-radius: 1px;
 }
 
-/* Chat bubble structures */
+/* Chat bubble structures (No Gradients) */
 .chat-bubble-user {
-  background: var(--input-bg);
+  background: var(--btn-hover);
   border: 1px solid var(--border-color);
   color: var(--text-main);
-  border-radius: 6px;
+  border-radius: 4px;
   align-self: flex-end;
   box-shadow: none;
 }
@@ -233,7 +233,7 @@ body {
   box-shadow: none;
 }
 
-/* Floating Pane reset to clean flat layouts */
+/* Floating Pane Reset */
 .floating-pane {
   margin: 0;
   display: flex;

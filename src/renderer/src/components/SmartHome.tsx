@@ -135,10 +135,10 @@ export default function SmartHome() {
                 flexDirection: 'column',
                 gap: '16px',
                 padding: '24px',
-                background: isOn ? 'linear-gradient(135deg, rgba(255,255,255,0.03) 0%, rgba(99,102,241,0.03) 100%)' : 'rgba(255,255,255,0.01)',
-                borderColor: isOn ? 'rgba(99,102,241,0.22)' : 'var(--glass-border)',
-                transition: 'all 0.3s cubic-bezier(0.25, 0.8, 0.25, 1)',
-                boxShadow: isOn ? '0 10px 30px rgba(99,102,241,0.06)' : 'none'
+                background: isOn ? 'var(--btn-hover)' : 'var(--input-bg)',
+                borderColor: isOn ? 'var(--accent)' : 'var(--border-color)',
+                transition: 'all 0.15s ease',
+                boxShadow: 'none'
               }}
             >
               {/* Header */}

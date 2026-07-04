@@ -47,7 +47,7 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
     <div className="flex-center" style={{
       height: '100vh',
       width: '100vw',
-      background: 'linear-gradient(135deg, #090a10 0%, #121324 100%)',
+      background: 'var(--bg-main)',
       padding: '20px'
     }}>
       <div className="glass-container" style={{
@@ -55,7 +55,6 @@ export default function Onboarding({ onComplete }: OnboardingProps) {
         maxWidth: '560px',
         padding: '48px 40px',
         textAlign: 'center',
-        boxShadow: '0 20px 60px rgba(0,0,0,0.6)',
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
