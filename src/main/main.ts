@@ -204,6 +204,12 @@ ipcMain.handle('shell:launch', async (_, { command }: { command: string }) => {
       cmd = 'calc.exe';
     } else if (lowerCmd === 'paint' || lowerCmd === 'mspaint') {
       cmd = 'mspaint.exe';
+    } else if (lowerCmd === 'settings') {
+      cmd = 'start ms-settings:';
+    } else if (lowerCmd === 'control panel' || lowerCmd === 'control') {
+      cmd = 'control';
+    } else if (lowerCmd === 'task manager' || lowerCmd === 'taskmgr') {
+      cmd = 'taskmgr.exe';
     } else if (lowerCmd === 'browser' || lowerCmd === 'chrome') {
       cmd = 'start chrome || start msedge || explorer "https://google.com"';
     } else if (lowerCmd === 'spotify') {

@@ -22,9 +22,6 @@ import SmartHome from './components/SmartHome';
 import Settings from './components/Settings';
 import { PermissionRequest, LocalDatabase } from './types';
 
-// Declare global event for permission prompts
-export let triggerPermissionRequest: (req: Omit<PermissionRequest, 'id'>) => Promise<boolean>;
-
 export default function App() {
   const [db, setDb] = useState<LocalDatabase | null>(null);
   const [loading, setLoading] = useState(true);
@@ -60,22 +57,19 @@ export default function App() {
     return unsubscribe;
   }, []);
 
-  // Define global permission handler
-  useEffect(() => {
-    triggerPermissionRequest = (req: Omit<PermissionRequest, 'id'>) => {
-      return new Promise<boolean>((resolve) => {
-        const newRequest: PermissionRequest = {
-          ...req,
-          id: Math.random().toString(36).substring(7),
-          resolve: (approved) => {
-            setPendingPermission(null);
-            resolve(approved);
-          }
-        };
-        setPendingPermission(newRequest);
-      });
-    };
-  }, []);
+  const handleRequestPermission = (req: Omit<PermissionRequest, 'id'>): Promise<boolean> => {
+    return new Promise<boolean>((resolve) => {
+      const newRequest: PermissionRequest = {
+        ...req,
+        id: Math.random().toString(36).substring(7),
+        resolve: (approved) => {
+          setPendingPermission(null);
+          resolve(approved);
+        }
+      };
+      setPendingPermission(newRequest);
+    });
+  };
 
   if (loading || !db) {
     return (
@@ -300,7 +294,7 @@ export default function App() {
 
         {/* Content Pane */}
         <main style={{ flex: 1, display: 'flex', flexDirection: 'column', position: 'relative', overflow: 'hidden' }}>
-          {activeTab === 'chat' && <Chat />}
+          {activeTab === 'chat' && <Chat onRequestPermission={handleRequestPermission} />}
           {activeTab === 'tasks' && <TaskAssistant />}
           {activeTab === 'memory' && <Memory />}
           {activeTab === 'smarthome' && <SmartHome />}

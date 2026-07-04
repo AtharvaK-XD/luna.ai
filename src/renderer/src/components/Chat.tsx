@@ -30,10 +30,13 @@ import {
 } from '../utils/db';
 import { generateResponseStream } from '../utils/ai';
 import { parseActions } from '../utils/parser';
-import { triggerPermissionRequest } from '../App';
-import { ChatSession, Message, Attachment, ActionInfo } from '../types';
+import { ChatSession, Message, Attachment, ActionInfo, PermissionRequest } from '../types';
 
-export default function Chat() {
+interface ChatProps {
+  onRequestPermission: (req: Omit<PermissionRequest, 'id'>) => Promise<boolean>;
+}
+
+export default function Chat({ onRequestPermission }: ChatProps) {
   const [sessions, setSessions] = useState<ChatSession[]>([]);
   const [activeSessionId, setActiveSessionId] = useState<string>('');
   const [inputText, setInputText] = useState('');
@@ -264,7 +267,7 @@ export default function Chat() {
         description = `Luna wishes to commit to memory: **"${action.params.content}"**.`;
       }
 
-      const approved = await triggerPermissionRequest({
+      const approved = await onRequestPermission({
         type: action.type,
         title,
         description,
